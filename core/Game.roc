@@ -1,6 +1,8 @@
 # Průběh mise: krok simulace a vyhodnocení úspěchu a selhání.
 #
 # Selhání: obrys auta zasáhne překážku (auto, zeď, sloup, vysoký obrubník).
+# Do vysokého obrubníku smí auto pomalu (nejvýš 3 km/h) narazit – jen
+# zastaví, jako když kolo dojede k obrubníku.
 # Úspěch: po dobu 1 s současně platí, že celý obrys auta leží v cílovém
 # obdélníku, auto stojí a jeho natočení se od osy místa liší nejvýše o 10°
 # (je jedno, jestli auto stojí čelem dovnitř, nebo ven).
@@ -26,21 +28,26 @@ Game :: [].{
     step : Mission.Spec, State, Car.Controls -> State
     step = |mission, state, controls| match state.status {
         Running => {
-            car = Car.step(state.car, controls)
-            match Mission.first_hit(mission, Car.outline(car)) {
-                Hit(obstacle) => {
+            moved = Car.step(state.car, controls)
+            match collide(mission, moved) {
+                Crash(obstacle) => {
                     # Auto zůstane v poslední poloze před nárazem a zastaví se
                     { car: { ..state.car, speed: 0.0 }, parked_time: 0.0, status: Crashed(obstacle) }
                 }
-                Clear => {
-                    parked_time = if is_parked(mission, car) { state.parked_time + controls.dt } else { 0.0 }
-                    status = if parked_time >= required_time - 1.0e-9 { Parked } else { Running }
-                    { car, parked_time, status }
+                Blocked => {
+                    # Pomalu k obrubníku: auto stojí na místě, volantem točit jde
+                    car = { ..state.car, speed: 0.0, steer: moved.steer }
+                    evaluate(mission, state, car, controls.dt)
                 }
+                Free => evaluate(mission, state, moved, controls.dt)
             }
         }
         _ => state
     }
+
+    # Nejvyšší rychlost (m/s), při které náraz do vysokého obrubníku auto jen zastaví
+    curb_stop_speed : F64
+    curb_stop_speed = 3.0 / 3.6
 
     # Platí v tomto okamžiku všechny podmínky zaparkování?
     is_parked : Mission.Spec, Car.State -> Bool
@@ -53,6 +60,32 @@ Game :: [].{
     # (čelem dovnitř či ven) nehraje roli, proto se porovnává modulo 180°.
     is_aligned : F64, F64 -> Bool
     is_aligned = |heading, axis| F64.abs(F64.sin(heading - axis)) <= F64.sin(max_heading_error) + 1.0e-12
+}
+
+# Co se stane s autem v nové poloze `car`: náraz do auta, zdi či sloupu
+# je vždy selhání, do vysokého obrubníku jen při vyšší rychlosti
+collide : Mission.Spec, Car.State -> [Crash(Mission.Obstacle), Blocked, Free]
+collide = |mission, car| {
+    hits = Mission.hits(mission, Car.outline(car))
+    match List.find_first(hits, |obstacle| obstacle != HighCurb) {
+        Ok(obstacle) => Crash(obstacle)
+        Err(_) =>
+            if List.is_empty(hits) {
+                Free
+            } else if F64.abs(car.speed) <= Game.curb_stop_speed {
+                Blocked
+            } else {
+                Crash(HighCurb)
+            }
+    }
+}
+
+# Vyhodnocení zaparkování pro auto, které do ničeho nenarazilo
+evaluate : Mission.Spec, Game.State, Car.State, F64 -> Game.State
+evaluate = |mission, state, car, dt| {
+    parked_time = if Game.is_parked(mission, car) { state.parked_time + dt } else { 0.0 }
+    status = if parked_time >= required_time - 1.0e-9 { Parked } else { Running }
+    { car, parked_time, status }
 }
 
 # Jak dlouho musí auto stát v místě (s)
@@ -156,4 +189,52 @@ expect {
 expect {
     car = { ..Car.at_rest(test_mission.start), speed: 0.5 }
     !Game.is_parked(test_mission, car)
+}
+
+# --- Vysoký obrubník ---
+
+# Překážka daného druhu napříč před autem ve vzdálenosti `curb_x` (přední
+# nárazník je v x = 2,13); cíl je jinde, aby auto nezaparkovalo
+barrier_mission : Mission.Kind, F64 -> Mission.Spec
+barrier_mission = |kind, x| {
+    start: { x: -1.4, y: 0.0, heading: 0.0 },
+    target: Mission.box({ left: 20.0, right: 26.0, bottom: -1.25, top: 1.25 }),
+    features: [Mission.place(kind, Mission.box({ left: x, right: x + 0.2, bottom: -3.0, top: 3.0 }), 0.15)],
+}
+
+curb_mission : F64 -> Mission.Spec
+curb_mission = |x| barrier_mission(HighCurb, x)
+
+# Pomalu (krátký plyn a dojetí) k obrubníku: auto jen zastaví, mise běží
+expect {
+    mission = curb_mission(2.5)
+    nudged = run(mission, Game.start(mission), gas, 40)
+    s = run(mission, nudged, idle, 120)
+    front = Car.outline(s.car).x + 4.26 / 2.0
+    s.status == Running and s.car.speed == 0.0 and front <= 2.5 and front > 2.45
+}
+
+# Auto u obrubníku: s plynem jen dotlačí zbylé milimetry, dál nepojede;
+# volantem točit jde a couvnout jde
+expect {
+    mission = curb_mission(2.5)
+    at_curb = run(mission, run(mission, Game.start(mission), gas, 40), idle, 120)
+    pushed = run(mission, at_curb, gas, 120)
+    turned = run(mission, at_curb, { ..idle, steer_input: 1.0 }, 30)
+    backed = run(mission, at_curb, reverse, 60)
+    pushed.status == Running and pushed.car.x - at_curb.car.x < 0.05 and Car.outline(pushed.car).x + 4.26 / 2.0 <= 2.5 and turned.car.steer > 0.2 and turned.car.x == at_curb.car.x and backed.car.x < at_curb.car.x - 0.3
+}
+
+# Rychle do obrubníku: náraz
+expect {
+    mission = curb_mission(6.0)
+    s = run(mission, Game.start(mission), gas, 300)
+    s.status == Crashed(HighCurb)
+}
+
+# Zeď je překážka i při malé rychlosti
+expect {
+    mission = barrier_mission(Wall, 2.5)
+    s = run(mission, run(mission, Game.start(mission), gas, 40), idle, 120)
+    s.status == Crashed(Wall)
 }

@@ -40,7 +40,7 @@ Navržené hodnoty (doladí se hraním):
 Kontakt karoserie auta s překážkou:
 
 - jiná auta, zdi, sloupy,
-- **vysoký obrubník**.
+- **vysoký obrubník** při rychlosti nad 3 km/h. Pomalejší náraz do obrubníku nevadí – auto jen zastaví.
 
 Překážkou **není** nízký (pojezdový) obrubník ani vodorovné značení (čáry).
 
@@ -180,6 +180,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Směr zaparkování (čelem dovnitř či ven) se nehodnotí. (2026-12-05)
 - Hra se nasazuje na GitHub Pages. (2026-12-05)
 - Web: Vite + čistý JavaScript, Three.js z npm. (2026-12-05)
+- Pomalý náraz do vysokého obrubníku auto jen zastaví, mise pokračuje. Hranice 3 km/h zvolena při implementaci. (2026-12-05)
 - Mezera pro podélné stání je 6,3 m (délka auta + 2 m). (2026-12-05)
 - Obrazovka výsledku nabízí zopakování mise (Enter) i návrat do nabídky (Esc). (2026-12-05)
 - Modely aut ze Sketchfabu (C4 pod CC BY, ostatní pod CC BY-NC/BY-NC-SA). Hráč řídí khaki zelený Citroën C4, ostatní modely stojí okolo. Projekt je proto nekomerční. (2026-12-05)

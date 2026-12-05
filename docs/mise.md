@@ -13,7 +13,7 @@ Scéna se skládá z **natočených obdélníků** na rovině země (`Mission.Fe
 | zaparkované auto | ano | rozměry podle technických údajů modelu (bez zrcátek) |
 | zeď | ano | fasády domů, stěny garáže |
 | sloup | ano | v garáži |
-| vysoký obrubník | ano | okraj chodníku u ulice |
+| vysoký obrubník | ano, nad 3 km/h | okraj chodníku u ulice; pomalu auto jen zastaví |
 | nízký (pojezdový) obrubník | ne | na konci parkovacích míst, smí se přejet |
 | vodorovné značení | ne | čáry parkovacích míst, dělicí čára |
 | chodník, tráva | ne | povrch (chodník leží za vysokým obrubníkem) |
@@ -42,6 +42,7 @@ Při nejvyšší rychlosti 8 km/h se auto za jeden krok simulace (1/60 s) posune
 V každém kroku jádro posune auto a zkontroluje:
 
 - **Selhání:** obrys auta zasahuje do překážky. Mise končí okamžitě, auto zůstane v poslední poloze před nárazem a stojí. Výsledek říká, do čeho auto narazilo (auto, zeď, sloup, obrubník).
+- **Pomalu k obrubníku:** zasáhne-li auto jen vysoký obrubník a jede nejvýš 3 km/h (`Game.curb_stop_speed`), mise pokračuje. Auto zůstane v poslední poloze před obrubníkem a zastaví se, jako když kolo dojede k obrubníku. S plynem jen dotlačí zbylé milimetry; volantem točit jde a couvnout také. Pokud se auto ve stejném kroku dotkne i auta, zdi nebo sloupu, je to náraz.
 - **Úspěch:** současně platí
   - celý obrys auta leží v cílovém obdélníku (stačí ověřit čtyři rohy, obdélník je konvexní),
   - auto stojí (rychlost pod 0,01 m/s),

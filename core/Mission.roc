@@ -61,6 +61,19 @@ Mission :: [].{
         )
     }
 
+    # Všechny překážky, do kterých obdélník zasahuje (v pořadí prvků mise)
+    hits : Spec, Collision.Rect -> List(Obstacle)
+    hits = |spec, rect| {
+        List.fold(
+            spec.features,
+            [],
+            |found, feature| match classify(feature.kind) {
+                Blocks(obstacle) if Collision.overlaps(feature.rect, rect) => List.append(found, obstacle)
+                _ => found
+            },
+        )
+    }
+
     # Rozměry karoserie podle technických údajů výrobců (bez zrcátek)
     car_size : CarModel -> { length : F64, width : F64, height : F64 }
     car_size = |model| match model {
@@ -126,3 +139,7 @@ expect {
     car = Mission.parked_car(HyundaiIx25, 0x123456, { x: 1.0, y: 2.0, heading: 0.5 })
     car.rect.length == 4.3 and car.rect.width == 1.79 and car.rect.heading == 0.5
 }
+
+# Všechny zasažené překážky
+expect Mission.hits(sample, Mission.box({ left: -4.5, right: 9.0, bottom: 0.5, top: 1.0 })) == [Car, Wall]
+expect Mission.hits(sample, Mission.box({ left: 1.0, right: 2.0, bottom: 0.5, top: 1.0 })) == []
