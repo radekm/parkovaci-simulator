@@ -95,7 +95,7 @@ const loop = createLoop({
     game = core.stepGame(missionIndex, game, { ...keyboard.controls(), dt });
     if (game.status !== 'running') showResult();
   },
-  render() {
+  render(frameDt) {
     applyPose(playerCar, game);
     updateWheels(playerCar, core.wheelAngles(game.steer), game.distance);
     missionScene.target.setProgress(game.parked_time);
@@ -105,7 +105,7 @@ const loop = createLoop({
     const wheelDegrees = Math.round((game.steer * core.carSpec.steering_ratio * 180) / Math.PI);
     elements.hudWheel.textContent = `volant ${wheelDegrees > 0 ? '↺' : wheelDegrees < 0 ? '↻' : ''} ${Math.abs(wheelDegrees)}°`;
     elements.hudParking.hidden = !(game.parked_time > 0 && game.status === 'running');
-    views.render();
+    views.render(frameDt, keyboard.look());
   },
 });
 
@@ -121,6 +121,7 @@ function startMission(index) {
   world.scene.add(missionScene.group);
   game = core.startGame(index);
   keyboard.clear();
+  views.resetHead();
   elements.hudMission.textContent = `${index + 1}. ${MISSIONS[index].title}`;
   elements.menu.hidden = true;
   elements.result.hidden = true;

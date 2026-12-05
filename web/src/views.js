@@ -25,6 +25,22 @@ const DEFAULT_TOP_VIEW = 2;
 export const TOP_ONLY_LAYER = 1;
 // Vrstva obrazu na sklech zrcátek, vidí ji jen pohled předním sklem
 const WINDSHIELD_ONLY_LAYER = 3;
+// Sklon pohledu předním sklem (rad, záporný = dolů)
+const WINDSHIELD_PITCH = -0.08;
+
+// Otáčení hlavy řidiče (rozhlížení klávesami Q a E). Úhly v radiánech,
+// kladné = doleva. Doleva jde hlava až přes levé rameno, doprava ještě dál,
+// aby šlo zadním bočním oknem vidět dozadu přes pravé rameno.
+export const HEAD = {
+  maxLeft: THREE.MathUtils.degToRad(110),
+  maxRight: THREE.MathUtils.degToRad(130),
+  // Nejvyšší úhlová rychlost a zrychlení (rozjezd i dobrzdění) hlavy
+  maxSpeed: THREE.MathUtils.degToRad(200),
+  acceleration: THREE.MathUtils.degToRad(1000),
+  // Oči leží před osou otáčení krku, při otočení se proto posunou dozadu
+  // a do strany
+  neckToEyes: 0.1,
+};
 
 export function createViews({ renderer, scene, car, carConfig, overlay }) {
   const canvas = renderer.domElement;
@@ -32,12 +48,25 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
   // --- Přední sklo: kamera v očích řidiče, pohybuje se s autem ---
   const windshield = new THREE.PerspectiveCamera(55, 1, 0.05, 500);
   const eye = carConfig.driverEye;
-  windshield.position.set(eye.x, eye.y, eye.z);
-  // Kamera se v Three.js dívá po -z; otočením o -90° se dívá dopředu (+x)
-  windshield.rotation.set(0, -Math.PI / 2, 0, 'YXZ');
-  windshield.rotateX(-0.08);
   windshield.layers.enable(DRIVER_ONLY_LAYER);
   car.add(windshield);
+  // Osa krku leží svisle za očima (v soustavě auta míří +x dopředu)
+  const neck = new THREE.Vector3(eye.x - HEAD.neckToEyes, eye.y, eye.z);
+  const head = createHead();
+  placeWindshield(0);
+
+  // Kamera v očích pro natočení hlavy `yaw` (kladné = doleva)
+  function placeWindshield(yaw) {
+    // Oči opisují kružnici kolem osy krku; doleva (+yaw) je v autě -z
+    windshield.position.set(
+      neck.x + HEAD.neckToEyes * Math.cos(yaw),
+      neck.y,
+      neck.z - HEAD.neckToEyes * Math.sin(yaw),
+    );
+    // Kamera v Three.js se dívá po -z; otočením o -90° se dívá dopředu (+x),
+    // pak se natočí hlava a nakonec sklon dolů
+    windshield.rotation.set(WINDSHIELD_PITCH, -Math.PI / 2 + yaw, 0, 'YXZ');
+  }
 
   // --- Zrcátka: kamery dívající se dozadu, obraz se zrcadlově převrátí ---
   const mirrors = Object.entries({
@@ -147,7 +176,14 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
       topZoom = THREE.MathUtils.clamp(topZoom - direction, 0, TOP_VIEW_HEIGHTS.length - 1);
       updateTopProjection();
     },
-    render() {
+    // Hlava zpět dopředu (nová mise)
+    resetHead() {
+      head.reset();
+      placeWindshield(0);
+    },
+    // `frameDt`: skutečná doba snímku (s); `look`: směr otáčení hlavy (1 doleva, -1 doprava, 0 zpět dopředu)
+    render(frameDt = 0, look = 0) {
+      placeWindshield(head.update(frameDt, look));
       car.updateMatrixWorld(true);
 
       // 1) Obraz každého zrcátka do vlastní textury
@@ -174,6 +210,45 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
         renderInto(pixelRect(LAYOUT[mirror.layoutKey]), quadCamera, quadScene);
       }
       renderer.setScissorTest(false);
+    },
+  };
+}
+
+// Natočení hlavy řidiče. Dokud je klávesa stisknutá, hlava se otáčí až
+// k dorazu; po puštění se vrátí dopředu. Rychlost se mění s omezeným
+// zrychlením, takže se hlava plynule rozjede i zastaví (u dorazu
+// i v přímém směru). Kamery zrcátek se neotáčejí.
+export function createHead(limits = HEAD) {
+  let yaw = 0;
+  let speed = 0;
+  return {
+    get yaw() {
+      return yaw;
+    },
+    reset() {
+      yaw = 0;
+      speed = 0;
+    },
+    // Posune hlavu o `dt` sekund a vrátí nové natočení
+    update(dt, look) {
+      if (dt <= 0) return yaw;
+      // Cíl: doraz ve směru stisknuté klávesy, jinak přímý směr
+      const target = look > 0 ? limits.maxLeft : look < 0 ? -limits.maxRight : 0;
+      const distance = target - yaw;
+      // Nejvyšší rychlost, ze které hlava ještě plynule dobrzdí v cíli
+      const reachable = Math.min(limits.maxSpeed, Math.sqrt(2 * limits.acceleration * Math.abs(distance)));
+      const desired = Math.sign(distance) * reachable;
+      const change = limits.acceleration * dt;
+      speed += THREE.MathUtils.clamp(desired - speed, -change, change);
+      const next = yaw + speed * dt;
+      // Cíl se nepřejede
+      if ((target - next) * distance <= 0) {
+        yaw = target;
+        speed = 0;
+      } else {
+        yaw = next;
+      }
+      return yaw;
     },
   };
 }

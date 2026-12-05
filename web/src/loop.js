@@ -12,13 +12,15 @@ export function createLoop({ update, render }) {
 
   function frame(time) {
     if (!running) return;
-    accumulator += Math.min((time - lastTime) / 1000, MAX_STEPS_PER_FRAME * FIXED_DT);
+    const frameDt = Math.min((time - lastTime) / 1000, MAX_STEPS_PER_FRAME * FIXED_DT);
+    accumulator += frameDt;
     lastTime = time;
     while (accumulator >= FIXED_DT) {
       update(FIXED_DT);
       accumulator -= FIXED_DT;
     }
-    render();
+    // Skutečná doba snímku pro to, co do simulace nepatří (otáčení hlavy)
+    render(Math.max(0, frameDt));
     frameId = requestAnimationFrame(frame);
   }
 

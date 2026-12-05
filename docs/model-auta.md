@@ -38,7 +38,27 @@ python3 tools/plot-wheel-tracks.py /tmp/trace.json docs/img/stopy-kol.png
 
 ![Přední sklo, tři zrcátka a pohled shora](img/pet-pohledu.png)
 
-Pohled předním sklem je z očí řidiče (sedí vlevo) a má vodorovné zorné pole 115° – z místa řidiče je vidět celé čelní sklo i kus bočních oken. Pro vyzkoušení jiné šířky stačí přidat do adresy např. `?fov=100`. Pohled shora leží v pravém dolním rohu přes palubní desku, aby nezakrýval silnici. Zrcátka jsou kamery umístěné v zrcátkách auta, které se dívají dozadu; jejich obraz se vodorovně převrací jako ve skutečném zrcadle. V bočních zrcátkách je u vnitřního okraje vidět bok vlastního auta. Pravé zrcátko má širší záběr (vypuklé zrcadlo). Stejný obraz je vidět i přímo na sklech zrcátek v pohledu předním sklem: levé boční zrcátko a vnitřní zrcátko (to v modelu C4 chybí, je dokreslené jako jednoduchý tvar). Pravé zrcátko je od očí řidiče skoro 70° do strany, do pohledu se vejde až při zorném poli kolem 150°, proto zůstávají i rámečky nahoře. Pohled shora má sever vždy nahoře, sleduje auto a dá se přibližovat klávesami + a −. Kola vlastního auta jsou v něm vyznačená černými obdélníky s oranžovým okrajem nad střechou (jinak by je zakrývala karoserie); přední se natáčejí s volantem. 
+Pohled předním sklem je z očí řidiče (sedí vlevo) a má vodorovné zorné pole 115° – z místa řidiče je vidět celé čelní sklo i kus bočních oken. Pro vyzkoušení jiné šířky stačí přidat do adresy např. `?fov=100`. Pohled shora leží v pravém dolním rohu přes palubní desku, aby nezakrýval silnici. Zrcátka jsou kamery umístěné v zrcátkách auta, které se dívají dozadu; jejich obraz se vodorovně převrací jako ve skutečném zrcadle. V bočních zrcátkách je u vnitřního okraje vidět bok vlastního auta. Pravé zrcátko má širší záběr (vypuklé zrcadlo). Stejný obraz je vidět i přímo na sklech zrcátek v pohledu předním sklem: levé boční zrcátko a vnitřní zrcátko (to v modelu C4 chybí, je dokreslené jako jednoduchý tvar). Pravé zrcátko je od očí řidiče skoro 70° do strany, do pohledu se vejde až při zorném poli kolem 150° nebo po otočení hlavy (viz níže), proto zůstávají i rámečky nahoře. Pohled shora má sever vždy nahoře, sleduje auto a dá se přibližovat klávesami + a −. Kola vlastního auta jsou v něm vyznačená černými obdélníky s oranžovým okrajem nad střechou (jinak by je zakrývala karoserie); přední se natáčejí s volantem. 
+
+## Rozhlížení
+
+![Hlava otočená doleva přes rameno (110°) a doprava k pravému zrcátku (70°)](img/rozhlizeni.png)
+
+Klávesami **Q** (doleva) a **E** (doprava) řidič otáčí hlavou jako ve skutečném autě: dívá se bočními okny, do bočních zrcátek i přes rameno dozadu. Otáčí se jen pohled předním sklem; kamery zrcátek zůstávají na místě, takže obraz v rámečcích nahoře se nemění a obraz na sklech zrcátek odpovídá skutečnému zrcátku i při otočené hlavě. Rozhlížení je jen věc kamery v `web/src/views.js`, jádro v Roc o něm neví.
+
+| Parametr | Hodnota |
+|---|---|
+| doraz doleva | 110° (přes levé rameno, B‑sloupek a zadní boční okno) |
+| doraz doprava | 130° (přes pravé rameno zadním bočním oknem) |
+| levé / pravé zrcátko | přibližně 45° / 70° |
+| nejvyšší rychlost otáčení | 200 °/s |
+| zrychlení i zpomalení | 1000 °/s² |
+| vzdálenost očí od osy krku | 10 cm |
+
+- Dokud je klávesa stisknutá, hlava se otáčí až k dorazu; po puštění se vrátí dopředu. Rychlost se mění s omezeným zrychlením, takže se hlava plynule rozjede a plynule zastaví u dorazu i v přímém směru (z dorazu doprava zpět za ~0,9 s).
+- Osa otáčení krku leží svisle 10 cm za očima. Oči proto při otáčení opisují kružnici: při pohledu do strany se posunou dozadu a k té straně, kam se řidič dívá (při 130° doprava o 16 cm dozadu a 8 cm doprava).
+- Při couvání se hlava sama neotáčí, rozhlížení je jen ruční.
+- Otáčení hlavy počítá s dobou snímku (ne s pevným krokem simulace), na simulaci nemá vliv.
 
 ## Parametry (Citroën C4, 1. generace)
 

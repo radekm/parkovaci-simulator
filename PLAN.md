@@ -25,6 +25,7 @@ Parkovací simulátor běžící v prohlížeči. Jádro (auto, fyzika, kolize, 
 | ↑ | jízda dopředu, auto mírně zrychluje až na nízkou rychlost („pomalá jednička“) |
 | ↓ | jízda dozadu (couvání), obdobně pomalá |
 | mezerník | brzda |
+| Q / E | rozhlížení – řidič otočí hlavu doleva / doprava (jen pohled předním sklem) |
 | Esc | návrat do nabídky |
 
 Navržené hodnoty (doladí se hraním):
@@ -150,6 +151,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [x] Kamera předním sklem, tři zrcátka (zrcadlený obraz), pohled shora.
 - [x] HUD.
 - [x] Pohled shora: větší, přiblížení klávesami + a −, značky kol vlastního auta (natáčejí se).
+- [x] Rozhlížení do stran v pohledu předním sklem (Q/E), plynulé otáčení hlavy kolem osy krku; kamery zrcátek se neotáčejí.
 
 ### Fáze 4 – Kolize a vyhodnocení
 - [x] `Collision` (SAT) + testy.
@@ -188,3 +190,4 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Mezera pro podélné stání je 6,3 m (délka auta + 2 m). (2026-12-05)
 - Obrazovka výsledku nabízí zopakování mise (Enter) i návrat do nabídky (Esc). (2026-12-05)
 - Modely aut ze Sketchfabu (C4 pod CC BY, ostatní pod CC BY-NC/BY-NC-SA). Hráč řídí khaki zelený Citroën C4, ostatní modely stojí okolo. Projekt je proto nekomerční. (2026-12-05)
+- Rozhlížení klávesami Q/E: hlava se otáčí, dokud je klávesa stisknutá, doleva až 110°, doprava až 130° (přes rameno); po puštění se plynule vrátí dopředu. Při couvání se hlava sama neotáčí. (2026-12-06)
