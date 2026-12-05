@@ -8,9 +8,12 @@ export const LAYOUT = {
   mirrorLeft: [0.02, 0.03, 0.24, 0.2],
   mirrorInterior: [0.33, 0.02, 0.34, 0.13],
   mirrorRight: [0.74, 0.03, 0.24, 0.2],
-  top: [0.66, 0.5, 0.32, 0.47],
+  top: [0.69, 0.6, 0.3, 0.38],
 };
 
+// Vodorovné zorné pole pohledu předním sklem (stupně). Člověk vidí z místa
+// řidiče celé čelní sklo i kus bočních oken, proto je pohled široký.
+const WINDSHIELD_FOV = Number(new URLSearchParams(location.search).get('fov') ?? 105);
 // Vodorovné zorné pole zrcátek (stupně). Pravé zrcátko bývá vypuklé, proto širší.
 const MIRROR_FOV = { left: 24, interior: 36, right: 30 };
 // Kolik metrů terénu je vidět na výšku v pohledu shora (mění se klávesami + a -)
@@ -28,7 +31,7 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
   windshield.position.set(eye.x, eye.y, eye.z);
   // Kamera se v Three.js dívá po -z; otočením o -90° se dívá dopředu (+x)
   windshield.rotation.set(0, -Math.PI / 2, 0, 'YXZ');
-  windshield.rotateX(-0.12);
+  windshield.rotateX(-0.08);
   car.add(windshield);
 
   // --- Zrcátka: kamery dívající se dozadu, obraz se zrcadlově převrátí ---
@@ -92,6 +95,7 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
     const h = canvas.clientHeight;
     renderer.setSize(w, h, false);
     windshield.aspect = w / h;
+    windshield.fov = verticalFov(WINDSHIELD_FOV, windshield.aspect);
     windshield.updateProjectionMatrix();
 
     const ratio = renderer.getPixelRatio();
@@ -100,9 +104,7 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
       mirror.target.setSize(Math.max(1, rect.width * ratio), Math.max(1, rect.height * ratio));
       const aspect = rect.width / rect.height;
       mirror.camera.aspect = aspect;
-      // Svislé zorné pole odvozené z vodorovného
-      const half = THREE.MathUtils.degToRad(mirror.horizontalFov / 2);
-      mirror.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(half) / aspect));
+      mirror.camera.fov = verticalFov(mirror.horizontalFov, aspect);
       mirror.camera.updateProjectionMatrix();
     }
 
@@ -159,4 +161,10 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
       renderer.setScissorTest(false);
     },
   };
+}
+
+// Svislé zorné pole (stupně) odvozené z vodorovného a poměru stran
+function verticalFov(horizontalDegrees, aspect) {
+  const half = THREE.MathUtils.degToRad(horizontalDegrees / 2);
+  return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(half) / aspect));
 }
