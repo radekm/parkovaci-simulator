@@ -32,27 +32,33 @@ Mission :: [].{
 
     Spec : { start : Pose, target : Collision.Rect, features : List(Feature) }
 
-    # Do čeho se nesmí narazit
-    is_obstacle : Kind -> Bool
-    is_obstacle = |kind| match kind {
-        ParkedCar(_) => Bool.True
-        Wall => Bool.True
-        Pillar => Bool.True
-        HighCurb => Bool.True
-        LowCurb => Bool.False
-        Line => Bool.False
-        Sidewalk => Bool.False
-        Grass => Bool.False
+    # Druhy překážek (náraz = selhání mise)
+    Obstacle : [Car, Wall, Pillar, HighCurb]
+
+    # Je prvek překážka, nebo se přes něj dá přejet?
+    classify : Kind -> [Blocks(Obstacle), Passable]
+    classify = |kind| match kind {
+        ParkedCar(_) => Blocks(Car)
+        Wall => Blocks(Wall)
+        Pillar => Blocks(Pillar)
+        HighCurb => Blocks(HighCurb)
+        LowCurb => Passable
+        Line => Passable
+        Sidewalk => Passable
+        Grass => Passable
     }
 
-    # První překážka, do které obdélník (obrys auta) zasahuje
-    first_hit : Spec, Collision.Rect -> [Hit(Kind), Clear]
+    # První překážka (v pořadí prvků mise), do které obdélník zasahuje
+    first_hit : Spec, Collision.Rect -> [Hit(Obstacle), Clear]
     first_hit = |spec, rect| {
-        found = List.find_first(spec.features, |feature| is_obstacle(feature.kind) and Collision.overlaps(feature.rect, rect))
-        match found {
-            Ok(feature) => Hit(feature.kind)
-            Err(_) => Clear
-        }
+        List.fold_until(
+            spec.features,
+            Clear,
+            |result, feature| match classify(feature.kind) {
+                Blocks(obstacle) if Collision.overlaps(feature.rect, rect) => Break(Hit(obstacle))
+                _ => Continue(result)
+            },
+        )
     }
 
     # Rozměry karoserie podle technických údajů výrobců (bez zrcátek)
@@ -104,20 +110,15 @@ sample = {
     ],
 }
 
-expect Mission.is_obstacle(Wall) and Mission.is_obstacle(HighCurb) and Mission.is_obstacle(Pillar)
-expect Mission.is_obstacle(ParkedCar({ model: VwJetta, color: 0 }))
-expect !Mission.is_obstacle(LowCurb) and !Mission.is_obstacle(Line) and !Mission.is_obstacle(Grass) and !Mission.is_obstacle(Sidewalk)
+expect Mission.classify(Wall) == Blocks(Wall) and Mission.classify(HighCurb) == Blocks(HighCurb) and Mission.classify(Pillar) == Blocks(Pillar)
+expect Mission.classify(ParkedCar({ model: VwJetta, color: 0 })) == Blocks(Car)
+expect Mission.classify(LowCurb) == Passable and Mission.classify(Line) == Passable and Mission.classify(Grass) == Passable and Mission.classify(Sidewalk) == Passable
 
 # Čára a nízký obrubník nevadí
 expect Mission.first_hit(sample, Mission.box({ left: 1.0, right: 5.0, bottom: -0.1, top: 2.05 })) == Clear
 
 # Náraz do auta a do zdi
-expect {
-    match Mission.first_hit(sample, Mission.box({ left: 5.0, right: 6.0, bottom: 0.5, top: 1.5 })) {
-        Hit(ParkedCar({ model: SkodaRapid, color: _ })) => Bool.True
-        _ => Bool.False
-    }
-}
+expect Mission.first_hit(sample, Mission.box({ left: 5.0, right: 6.0, bottom: 0.5, top: 1.5 })) == Hit(Car)
 expect Mission.first_hit(sample, Mission.box({ left: -4.5, right: -3.0, bottom: 0.0, top: 1.0 })) == Hit(Wall)
 
 # Rozměry zaparkovaného auta se berou z modelu

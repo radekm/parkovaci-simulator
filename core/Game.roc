@@ -10,7 +10,7 @@ import Collision
 import Mission
 
 Game :: [].{
-    Status : [Running, Parked, Crashed(Mission.Kind)]
+    Status : [Running, Parked, Crashed(Mission.Obstacle)]
 
     # `parked_time`: jak dlouho už v kuse platí podmínky zaparkování (s)
     State : { car : Car.State, parked_time : F64, status : Status }
@@ -28,9 +28,9 @@ Game :: [].{
         Running => {
             car = Car.step(state.car, controls)
             match Mission.first_hit(mission, Car.outline(car)) {
-                Hit(kind) => {
+                Hit(obstacle) => {
                     # Auto zůstane v poslední poloze před nárazem a zastaví se
-                    { car: { ..state.car, speed: 0.0 }, parked_time: 0.0, status: Crashed(kind) }
+                    { car: { ..state.car, speed: 0.0 }, parked_time: 0.0, status: Crashed(obstacle) }
                 }
                 Clear => {
                     parked_time = if is_parked(mission, car) { state.parked_time + controls.dt } else { 0.0 }
