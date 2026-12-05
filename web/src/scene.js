@@ -38,10 +38,5 @@ export function createWorld(canvas) {
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
-  // Pomocná mřížka po 1 m (do doby, než budou mise mít vlastní značení)
-  const grid = new THREE.GridHelper(400, 400, 0x6a6c70, 0x5a5c60);
-  grid.position.y = 0.005;
-  scene.add(grid);
-
   return { renderer, scene };
 }

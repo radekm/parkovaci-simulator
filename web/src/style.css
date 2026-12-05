@@ -112,6 +112,82 @@ body {
   font-size: 0.85rem;
 }
 
+#hud-parking {
+  color: #36d16a;
+  font-weight: 600;
+}
+
+/* Výsledek mise */
+#result {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  min-width: min(26rem, 90vw);
+  padding: 1.4rem 1.8rem;
+  text-align: center;
+  background: rgba(20, 24, 28, 0.9);
+  border: 2px solid #3c444c;
+  border-radius: 0.7rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+#result[data-outcome='success'] {
+  border-color: #36d16a;
+}
+
+#result[data-outcome='failure'] {
+  border-color: #e0533d;
+}
+
+#result h2 {
+  margin: 0 0 0.4rem;
+  font-size: 2rem;
+}
+
+#result[data-outcome='success'] h2 {
+  color: #5fe08a;
+}
+
+#result[data-outcome='failure'] h2 {
+  color: #ff7a63;
+}
+
+#result p {
+  margin: 0 0 1.2rem;
+  color: #c9d1d9;
+}
+
+.result-actions {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+}
+
+.result-actions button {
+  padding: 0.6rem 1rem;
+  font: inherit;
+  color: inherit;
+  background: #2b3137;
+  border: 1px solid #3c444c;
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+
+.result-actions button:hover {
+  background: #3a4a3a;
+  border-color: #8a8a55;
+}
+
+kbd {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  font: 0.75rem ui-monospace, monospace;
+  color: #8d98a3;
+  border: 1px solid #4a535c;
+  border-radius: 0.25rem;
+}
+
 #status {
   position: fixed;
   inset: 0;

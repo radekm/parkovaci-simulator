@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const loader = new GLTFLoader();
 
@@ -30,6 +31,96 @@ export const PLAYER_CAR = {
     right: { x: 1.78, y: 1.02, z: 0.96, yaw: 0.1, pitch: -0.05 },
   },
 };
+
+// Modely zaparkovaných aut podle kódu modelu z jádra (Mission.CarModel).
+// Modely Ddiaz Design mají příď ve směru +z, otočí se o 90° na +x.
+const PARKED_CARS = {
+  skodaRapid: {
+    url: new URL('../assets/models/skoda-rapid-2020.glb', import.meta.url).href,
+    paintMaterials: ['carpaint', 'black_paint'],
+    yawCorrection: Math.PI / 2,
+  },
+  vwJetta: {
+    url: new URL('../assets/models/volkswagen-jetta-gli-2025.glb', import.meta.url).href,
+    paintMaterials: ['CarPaint'],
+    yawCorrection: Math.PI / 2,
+  },
+  hyundaiIx25: {
+    url: new URL('../assets/models/hyundai-ix25-2020.glb', import.meta.url).href,
+    paintMaterials: ['carpaint'],
+    yawCorrection: Math.PI / 2,
+  },
+  citroenC4: {
+    url: PLAYER_CAR.url,
+    paintMaterials: PLAYER_CAR.paintMaterials,
+    yawCorrection: PLAYER_CAR.yawCorrection,
+    meshColors: PLAYER_CAR.meshColors,
+  },
+};
+
+// Načte všechny modely zaparkovaných aut. Vrací funkci, která vytvoří auto
+// daného modelu a barvy s délkou podle jádra (model se škáluje rovnoměrně).
+export async function loadParkedCars() {
+  const entries = await Promise.all(
+    Object.entries(PARKED_CARS).map(async ([name, config]) => {
+      // Model délky 1 m se středem v počátku (zadní převis = polovina délky)
+      const group = await loadCarModel({ ...config, tireMaterial: null }, { length: 1, rear_overhang: 0.5 });
+      return [name, { prototype: mergeByMaterial(group), paint: new Set(config.paintMaterials) }];
+    }),
+  );
+  const models = Object.fromEntries(entries);
+  const paints = new Map();
+
+  return function createParkedCar(model, color, length) {
+    const { prototype, paint } = models[model];
+    const car = prototype.clone();
+    const key = `${model}:${color}`;
+    if (!paints.has(key)) paints.set(key, new THREE.MeshStandardMaterial({ color, metalness: 0.5, roughness: 0.35 }));
+    car.traverse((object) => {
+      if (object.isMesh && paint.has(object.material.name)) object.material = paints.get(key);
+    });
+    car.scale.setScalar(length);
+    return car;
+  };
+}
+
+// Sloučí všechny části modelu se stejným materiálem do jedné sítě. Zaparkovaná
+// auta se nehýbou, takže stačí pár sítí místo stovek (méně volání kreslení).
+function mergeByMaterial(group) {
+  group.updateMatrixWorld(true);
+  const buckets = new Map();
+  group.traverse((object) => {
+    if (!object.isMesh) return;
+    const geometry = toFloatGeometry(object.geometry).applyMatrix4(object.matrixWorld);
+    // Slučovat jde jen sítě se stejnými atributy
+    const key = `${object.material.uuid}|${Object.keys(geometry.attributes).sort().join(',')}`;
+    if (!buckets.has(key)) buckets.set(key, { material: object.material, geometries: [] });
+    buckets.get(key).geometries.push(geometry);
+  });
+  const merged = new THREE.Group();
+  for (const { material, geometries } of buckets.values()) {
+    merged.add(new THREE.Mesh(mergeGeometries(geometries), material));
+  }
+  return merged;
+}
+
+// Kopie geometrie s atributy ve Float32 a s indexy (modely jsou kvantizované,
+// celočíselné souřadnice nejde přímo transformovat maticí)
+function toFloatGeometry(source) {
+  const geometry = new THREE.BufferGeometry();
+  for (const [name, attribute] of Object.entries(source.attributes)) {
+    const { count, itemSize } = attribute;
+    const array = new Float32Array(count * itemSize);
+    for (let i = 0; i < count; i++) {
+      for (let k = 0; k < itemSize; k++) array[i * itemSize + k] = attribute.getComponent(i, k);
+    }
+    geometry.setAttribute(name, new THREE.BufferAttribute(array, itemSize));
+  }
+  const count = source.attributes.position.count;
+  const index = source.index ? Array.from(source.index.array) : Array.from({ length: count }, (_, i) => i);
+  geometry.setIndex(index);
+  return geometry;
+}
 
 // Načte model a vrátí skupinu, jejíž počátek je ve středu zadní nápravy na zemi
 // a přední část míří po ose +x (odpovídá heading = 0 v jádru).

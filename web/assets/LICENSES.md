@@ -11,7 +11,7 @@ Původní soubory `scene.gltf` + `scene.bin` + textury byly převedeny nástroje
 3. zmenšení textur na nejvýše 1024 × 1024 px (`resize`) a převod do formátu WebP (`webp`),
 4. kvantizace geometrie (`quantize`, rozšíření `KHR_mesh_quantization`).
 
-Hra navíc za běhu mění barvu laku (materiálu karoserie) a měřítko modelu.
+Hra navíc za běhu mění barvu laku (materiálu karoserie) a měřítko modelu a u zaparkovaných aut slučuje části modelu se stejným materiálem do jedné sítě (rychlejší vykreslování).
 
 ## Modely
 
