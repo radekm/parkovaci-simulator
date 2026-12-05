@@ -13,7 +13,7 @@ export const LAYOUT = {
 
 // Vodorovné zorné pole pohledu předním sklem (stupně). Člověk vidí z místa
 // řidiče celé čelní sklo i kus bočních oken, proto je pohled široký.
-const WINDSHIELD_FOV = Number(new URLSearchParams(location.search).get('fov') ?? 105);
+const WINDSHIELD_FOV = Number(new URLSearchParams(location.search).get('fov') ?? 115);
 // Vodorovné zorné pole zrcátek (stupně). Pravé zrcátko bývá vypuklé, proto širší.
 const MIRROR_FOV = { left: 24, interior: 36, right: 30 };
 // Kolik metrů terénu je vidět na výšku v pohledu shora (mění se klávesami + a -)
