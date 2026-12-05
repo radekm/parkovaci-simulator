@@ -25,6 +25,8 @@ Mission :: [].{
         Line,
         Sidewalk,
         Grass,
+        # Strop garáže; `height` je výška jeho spodní hrany nad zemí
+        Ceiling,
     ]
 
     # `height` je výška nad zemí (pro vykreslení), u aut výška karoserie
@@ -46,6 +48,7 @@ Mission :: [].{
         Line => Passable
         Sidewalk => Passable
         Grass => Passable
+        Ceiling => Passable
     }
 
     # První překážka (v pořadí prvků mise), do které obdélník zasahuje
@@ -125,7 +128,7 @@ sample = {
 
 expect Mission.classify(Wall) == Blocks(Wall) and Mission.classify(HighCurb) == Blocks(HighCurb) and Mission.classify(Pillar) == Blocks(Pillar)
 expect Mission.classify(ParkedCar({ model: VwJetta, color: 0 })) == Blocks(Car)
-expect Mission.classify(LowCurb) == Passable and Mission.classify(Line) == Passable and Mission.classify(Grass) == Passable and Mission.classify(Sidewalk) == Passable
+expect Mission.classify(LowCurb) == Passable and Mission.classify(Line) == Passable and Mission.classify(Grass) == Passable and Mission.classify(Sidewalk) == Passable and Mission.classify(Ceiling) == Passable
 
 # Čára a nízký obrubník nevadí
 expect Mission.first_hit(sample, Mission.box({ left: 1.0, right: 5.0, bottom: -0.1, top: 2.05 })) == Clear

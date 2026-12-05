@@ -2,6 +2,7 @@
 // a pohled shora v rohu. Rozložení obrazovky je v PLAN.md.
 
 import * as THREE from 'three';
+import { DRIVER_ONLY_LAYER } from './missionScene.js';
 
 // Obdélníky pohledů jako zlomky plátna: [vlevo, nahoře, šířka, výška]
 export const LAYOUT = {
@@ -32,6 +33,7 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
   // Kamera se v Three.js dívá po -z; otočením o -90° se dívá dopředu (+x)
   windshield.rotation.set(0, -Math.PI / 2, 0, 'YXZ');
   windshield.rotateX(-0.08);
+  windshield.layers.enable(DRIVER_ONLY_LAYER);
   car.add(windshield);
 
   // --- Zrcátka: kamery dívající se dozadu, obraz se zrcadlově převrátí ---
@@ -43,6 +45,7 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
     const pose = carConfig.mirrors[name];
     const camera = new THREE.PerspectiveCamera(30, 2, 0.05, 300);
     camera.position.set(pose.x, pose.y, pose.z);
+    camera.layers.enable(DRIVER_ONLY_LAYER);
     // Dozadu (-x) = otočení o +90° kolem svislé osy, pak natočení ven a dolů
     camera.rotation.set(pose.pitch, Math.PI / 2 + pose.yaw, 0, 'YXZ');
     car.add(camera);

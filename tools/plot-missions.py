@@ -58,6 +58,8 @@ def main():
         ax.set_facecolor("#5b5d60")
         for feature in mission["features"]:
             kind = feature["kind"]
+            if kind == "ceiling":
+                continue
             if kind == "parkedCar":
                 car_shape(ax, feature["rect"], "#%06x" % int(feature["color"]))
             else:

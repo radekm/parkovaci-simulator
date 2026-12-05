@@ -357,10 +357,12 @@ perpendicular_narrow = {
         Mission.place(Wall, box(-21.0, -20.7, south_far, 5.0), 2.6),
         Mission.place(Wall, box(20.7, 21.0, south_far, 5.0), 2.6),
     ]
+    # Strop garáže ve výšce 2,6 m
+    ceiling = Mission.place(Ceiling, box(-21.0, 21.0, south_far - 0.3, 5.3), 2.6)
     {
         start: { x: -12.0, y: -aisle / 2.0, heading: 0.0 },
         target: bay(0.0, 0.0, 5.0),
-        features: List.join([walls, bay_lines(-6.0, 6.0, 0.0, 5.0), bay_lines(-6.0, 6.0, south_near, south_far), pillars, north, south]),
+        features: List.join([walls, [ceiling], bay_lines(-6.0, 6.0, 0.0, 5.0), bay_lines(-6.0, 6.0, south_near, south_far), pillars, north, south]),
     }
 }
 

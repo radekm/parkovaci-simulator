@@ -164,7 +164,8 @@ docs/            dokumentace (česky), mj. rozhrani.md
 ### Fáze 6 – Grafika
 - [x] Vybrat a schválit modely aut, zapsat zdroje a licence (`web/assets/LICENSES.md`).
 - [x] Scéna mise z popisu v jádře: modely zaparkovaných aut (Škoda Rapid, VW Jetta, Hyundai ix25, C4) v barvách podle mise, značení na zemi, obrubníky, chodníky, zdi, sloupy.
-- [ ] Doladit vzhled (textury povrchů, strop garáže, osvětlení).
+- [x] Textury povrchů generované v kódu (asfalt, dlažba, tráva, beton, fasády s okny), měkké stíny pod auty, strop garáže (pohled shora ho nekreslí).
+- [ ] Případně dál: osvětlení garáže, vykreslení vjezdu v misi 2 (nízká priorita).
 
 ### Fáze 7 – Dokončení
 - [ ] Doladit parametry jízdy hraním.

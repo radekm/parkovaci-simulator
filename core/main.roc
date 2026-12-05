@@ -113,6 +113,7 @@ kind_code = |kind| match kind {
     Line => 5.0
     Sidewalk => 6.0
     Grass => 7.0
+    Ceiling => 8.0
 }
 
 model_code = |model| match model {

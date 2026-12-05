@@ -3,6 +3,19 @@
 
 import * as THREE from 'three';
 import { applyPose } from './scene.js';
+import {
+  pavingTexture, grassTexture, concreteTexture, facadeTexture, contactShadowTexture, texturedBoxGeometry,
+} from './textures.js';
+
+// Vrstva objektů, které vidí jen kamery z auta (ne pohled shora) – strop garáže
+export const DRIVER_ONLY_LAYER = 2;
+
+const TEXTURES = {
+  paving: pavingTexture(),
+  grass: grassTexture(),
+  concrete: concreteTexture(),
+  facade: facadeTexture(),
+};
 
 // Vzhled povrchů a staveb podle druhu prvku
 const MATERIALS = {
@@ -13,24 +26,43 @@ const MATERIALS = {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   }),
-  highCurb: new THREE.MeshStandardMaterial({ color: 0xa9a8a2, roughness: 0.9 }),
-  lowCurb: new THREE.MeshStandardMaterial({ color: 0xc4c2b8, roughness: 0.9 }),
-  sidewalk: new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95 }),
-  grass: new THREE.MeshStandardMaterial({ color: 0x4f7a37, roughness: 1 }),
-  facade: new THREE.MeshStandardMaterial({ color: 0xd8c9a8, roughness: 0.9 }),
-  concrete: new THREE.MeshStandardMaterial({ color: 0x9a9a96, roughness: 0.9 }),
-  pillar: new THREE.MeshStandardMaterial({ color: 0xb4b3ad, roughness: 0.85 }),
+  highCurb: new THREE.MeshStandardMaterial({ map: TEXTURES.concrete, color: 0xc9c8c2, roughness: 0.9 }),
+  lowCurb: new THREE.MeshStandardMaterial({ map: TEXTURES.concrete, color: 0xe2e0d6, roughness: 0.9 }),
+  sidewalk: new THREE.MeshStandardMaterial({ map: TEXTURES.paving, roughness: 0.95 }),
+  grass: new THREE.MeshStandardMaterial({ map: TEXTURES.grass, roughness: 1 }),
+  facade: new THREE.MeshStandardMaterial({ map: TEXTURES.facade, roughness: 0.9 }),
+  concrete: new THREE.MeshStandardMaterial({ map: TEXTURES.concrete, color: 0xb4b3ae, roughness: 0.9 }),
+  ceiling: new THREE.MeshStandardMaterial({ map: TEXTURES.concrete, color: 0x8f8e8a, roughness: 0.95 }),
+  pillar: new THREE.MeshStandardMaterial({ map: TEXTURES.concrete, color: 0xc4c3bd, roughness: 0.85 }),
   pillarStripe: new THREE.MeshStandardMaterial({ color: 0xe2b021, roughness: 0.7 }),
 };
 
-const unitBox = new THREE.BoxGeometry(1, 1, 1);
+const contactShadow = new THREE.MeshBasicMaterial({
+  map: contactShadowTexture(),
+  transparent: true,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -3,
+  polygonOffsetUnits: -3,
+});
 
-// Kvádr nad obdélníkem z jádra (x podél délky, z podél šířky)
+// Kvádr nad obdélníkem z jádra (x podél délky, z podél šířky). Textura se
+// opakuje podle skutečných rozměrů.
 function block(rect, height, material, bottom = 0) {
-  const mesh = new THREE.Mesh(unitBox, material);
-  mesh.scale.set(rect.length, height, rect.width);
+  const map = material.map;
+  const size = map?.userData.size ?? map?.userData.width ?? 1;
+  const sizeY = map?.userData.height ?? size;
+  const mesh = new THREE.Mesh(texturedBoxGeometry(rect.length, height, rect.width, size, sizeY), material);
   applyPose(mesh, rect);
   mesh.position.y = bottom + height / 2;
+  return mesh;
+}
+
+// Měkký stín pod autem (obdélník délka × šířka v soustavě auta, střed v počátku)
+export function shadowUnder(length, width) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(length * 1.15, width * 1.35), contactShadow);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.006;
   return mesh;
 }
 
@@ -49,9 +81,11 @@ function featureObject(feature, createParkedCar) {
   const { kind, rect, height } = feature;
   switch (kind) {
     case 'parkedCar': {
-      const car = createParkedCar(feature.model, feature.color, rect.length);
-      applyPose(car, rect);
-      return car;
+      const group = new THREE.Group();
+      group.add(createParkedCar(feature.model, feature.color, rect.length));
+      group.add(shadowUnder(rect.length, rect.width));
+      applyPose(group, rect);
+      return group;
     }
     case 'line':
       return patch(rect, MATERIALS.line, 0.004);
@@ -66,6 +100,11 @@ function featureObject(feature, createParkedCar) {
     case 'wall':
       // Vysoké zdi jsou fasády domů, nízké stěny garáže
       return block(rect, height, height > 4 ? MATERIALS.facade : MATERIALS.concrete);
+    case 'ceiling': {
+      const slab = block(rect, 0.3, MATERIALS.ceiling, height);
+      slab.layers.set(DRIVER_ONLY_LAYER);
+      return slab;
+    }
     case 'pillar': {
       const group = new THREE.Group();
       group.add(block(rect, height, MATERIALS.pillar));

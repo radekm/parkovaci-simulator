@@ -17,6 +17,7 @@ Scéna se skládá z **natočených obdélníků** na rovině země (`Mission.Fe
 | nízký (pojezdový) obrubník | ne | na konci parkovacích míst, smí se přejet |
 | vodorovné značení | ne | čáry parkovacích míst, dělicí čára |
 | chodník, tráva | ne | povrch (chodník leží za vysokým obrubníkem) |
+| strop garáže | ne | ve výšce 2,6 m; v pohledu shora se nekreslí |
 
 Auto hráče je také obdélník: obrys karoserie 4,26 × 1,77 m (`Car.outline`). Zpětná zrcátka do obrysu nepatří.
 

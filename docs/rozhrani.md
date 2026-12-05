@@ -99,6 +99,7 @@ Každý prvek scény i cíl je **natočený obdélník**: střed (`x`, `y`), nat
 | 5 | vodorovné značení (`Line`) | ne |
 | 6 | chodník (`Sidewalk`) | ne (je za vysokým obrubníkem) |
 | 7 | tráva (`Grass`) | ne |
+| 8 | strop garáže (`Ceiling`) | ne; `height` je výška spodní hrany stropu |
 
 U zaparkovaného auta je `model` 0 = Škoda Rapid, 1 = VW Jetta, 2 = Hyundai ix25, 3 = Citroën C4 a `color` je barva laku jako číslo `0xRRGGBB`. U ostatních prvků je `model` −1 a `color` 0.
 

@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { asphaltTexture } from './textures.js';
 
 // Převod bodu z roviny země jádra do Three.js (osa y míří nahoru)
 export function toThree(x, y, height = 0) {
@@ -31,9 +32,11 @@ export function createWorld(canvas) {
   scene.add(sun);
 
   // Asfaltová plocha
+  const asphalt = asphaltTexture();
+  asphalt.repeat.set(400 / asphalt.userData.size, 400 / asphalt.userData.size);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(400, 400),
-    new THREE.MeshStandardMaterial({ color: 0x4d4f52, roughness: 0.95 }),
+    new THREE.MeshStandardMaterial({ map: asphalt, roughness: 0.95 }),
   );
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);

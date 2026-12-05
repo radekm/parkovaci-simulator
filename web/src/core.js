@@ -26,7 +26,7 @@ const GAME_STATE = recordLayout([
 ]);
 
 // Číselné kódy z jádra (docs/rozhrani.md) převedené na názvy
-export const FEATURE_KINDS = ['parkedCar', 'wall', 'pillar', 'highCurb', 'lowCurb', 'line', 'sidewalk', 'grass'];
+export const FEATURE_KINDS = ['parkedCar', 'wall', 'pillar', 'highCurb', 'lowCurb', 'line', 'sidewalk', 'grass', 'ceiling'];
 export const CAR_MODELS = ['skodaRapid', 'vwJetta', 'hyundaiIx25', 'citroenC4'];
 export const GAME_STATUSES = ['running', 'parked', 'crashed'];
 export const OBSTACLES = ['car', 'wall', 'pillar', 'highCurb'];

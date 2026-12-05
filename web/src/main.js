@@ -7,7 +7,7 @@ import { createLoop } from './loop.js';
 import { MISSIONS, OBSTACLE_NAMES } from './missions.js';
 import { createWorld, applyPose } from './scene.js';
 import { loadCarModel, loadParkedCars, updateWheels, addTopViewWheelMarkers, PLAYER_CAR } from './carModel.js';
-import { buildMissionScene } from './missionScene.js';
+import { buildMissionScene, shadowUnder } from './missionScene.js';
 import { createViews, TOP_ONLY_LAYER } from './views.js';
 
 const elements = {
@@ -44,6 +44,10 @@ elements.status.hidden = true;
 
 const world = createWorld(elements.canvas);
 world.scene.add(playerCar);
+// Stín pod autem hráče; počátek auta je ve středu zadní nápravy
+const playerShadow = shadowUnder(core.carSpec.length, core.carSpec.width);
+playerShadow.position.x = core.carSpec.length / 2 - core.carSpec.rear_overhang;
+playerCar.add(playerShadow);
 addTopViewWheelMarkers(playerCar, TOP_ONLY_LAYER);
 const views = createViews({
   renderer: world.renderer,
