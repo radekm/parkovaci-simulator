@@ -1,37 +1,36 @@
-// Kouřový test: načte web/public/core.wasm v Node.js a zavolá jeden krok simulace.
+// Kouřový test: načte web/public/core.wasm v Node.js přes stejnou obálku,
+// jakou používá prohlížeč, a ověří základní chování auta.
 // Spuštění: node tools/smoke-test.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { instantiateCore } from '../web/src/core.js';
 
 const bytes = fs.readFileSync(new URL('../web/public/core.wasm', import.meta.url));
-const { instance } = await WebAssembly.instantiate(bytes, {
-  env: {
-    roc_crashed(ptr, len) {
-      const text = new TextDecoder().decode(new Uint8Array(memory.buffer, ptr, len));
-      throw new Error(`Roc crashed: ${text}`);
-    },
-  },
-});
-const { memory, roc_step } = instance.exports;
+const core = await instantiateCore(bytes);
 
-// Pracovní oblast pro JS: jedna nová stránka paměti (64 KiB), kam Roc nesahá.
-const base = memory.grow(1) * 65536;
-const carPtr = base;
-const inputPtr = base + 64;
-const outPtr = base + 128;
+// Rozměry auta přišly z jádra
+assert.equal(core.carSpec.length, 4.26);
+assert.equal(core.carSpec.wheelbase, 2.61);
+assert.ok(Math.abs(core.carSpec.max_steer - (34 * Math.PI) / 180) < 1e-12);
 
-// Pořadí polí odpovídá docs/rozhrani.md (abecedně).
-const car = new Float64Array(memory.buffer, carPtr, 5);
-car.set([0 /* heading */, 1 /* speed */, 0 /* steer */, 0 /* x */, 0 /* y */]);
-const input = new Float64Array(memory.buffer, inputPtr, 4);
-input.set([0 /* brake */, 0.5 /* dt */, 0 /* steer_input */, 2 /* throttle */]);
+const dt = 1 / 60;
+let state = { x: 0, y: 0, heading: 0, speed: 0, steer: 0 };
 
-roc_step(outPtr, carPtr, inputPtr);
+// 5 s plynu rovně: auto jede po ose x maximálně 8 km/h
+for (let i = 0; i < 300; i++) state = core.step(state, { throttle: 1, steer_input: 0, brake: 0, dt });
+assert.ok(Math.abs(state.speed - 8 / 3.6) < 1e-9, `speed ${state.speed}`);
+assert.ok(state.x > 5 && Math.abs(state.y) < 1e-9);
 
-const [heading, speed, steer, x, y] = new Float64Array(memory.buffer, outPtr, 5);
-assert.equal(heading, 0);
-assert.equal(speed, 2);
-assert.equal(x, 1);
-assert.equal(y, 0);
-assert.equal(steer, 0);
-console.log('OK', { heading, speed, steer, x, y });
+// Natočení doleva a jízda: auto zatáčí doleva (heading roste, y roste)
+for (let i = 0; i < 120; i++) state = core.step(state, { throttle: 1, steer_input: 1, brake: 0, dt });
+assert.ok(state.heading > 0 && state.y > 0 && state.steer > 0);
+
+// Brzda zastaví
+for (let i = 0; i < 60; i++) state = core.step(state, { throttle: 0, steer_input: 0, brake: 1, dt });
+assert.equal(state.speed, 0);
+
+// Paměť: každá alokace Rocu je zase uvolněna (žádný únik za běhu)
+const { allocations, deallocations } = core.memoryStats;
+assert.equal(allocations, deallocations, `allocations ${allocations}, deallocations ${deallocations}`);
+
+console.log('OK', { state, memory: core.memoryStats });

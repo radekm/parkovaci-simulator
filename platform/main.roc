@@ -1,8 +1,14 @@
 platform ""
-    requires { step! : Car, Input => Car }
+    requires {
+        step! : CarState, Controls => CarState,
+        car_spec! : U32 => CarSpec,
+    }
     exposes []
     packages {}
-    provides { "roc_step": step_for_host! }
+    provides {
+        "roc_step": step_for_host!,
+        "roc_car_spec": car_spec_for_host!,
+    }
     targets: {
         inputs_dir: "targets/",
         wasm32: {
@@ -10,15 +16,32 @@ platform ""
             # Veškerou práci hostitele dělá JavaScript v prohlížeči.
             inputs: ["host.wasm", app],
             output: Shared,
-            exports: ["roc_step"],
+            exports: ["roc_step", "roc_car_spec"],
         },
     }
 
-# Stav auta. Rozložení v paměti je popsané v docs/rozhrani.md.
-Car : { x : F64, y : F64, heading : F64, speed : F64, steer : F64 }
+# Rozložení záznamů v paměti je popsané v docs/rozhrani.md.
 
-# Vstup z klávesnice za jeden krok simulace.
-Input : { throttle : F64, steer_input : F64, brake : F64, dt : F64 }
+# Stav auta; (x, y) je střed zadní nápravy
+CarState : { x : F64, y : F64, heading : F64, speed : F64, steer : F64 }
 
-step_for_host! : Car, Input => Car
-step_for_host! = |car, input| step!(car, input)
+# Vstup z klávesnice za jeden krok simulace
+Controls : { throttle : F64, steer_input : F64, brake : F64, dt : F64 }
+
+# Rozměry a parametry auta hráče
+CarSpec : {
+    length : F64,
+    width : F64,
+    wheelbase : F64,
+    rear_overhang : F64,
+    track : F64,
+    max_steer : F64,
+    steering_ratio : F64,
+}
+
+step_for_host! : CarState, Controls => CarState
+step_for_host! = |state, controls| step!(state, controls)
+
+# Argument nemá význam; WASM ABI neumí předat prázdný záznam
+car_spec_for_host! : U32 => CarSpec
+car_spec_for_host! = |unused| car_spec!(unused)

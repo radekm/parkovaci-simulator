@@ -101,7 +101,8 @@ body {
   border-radius: 0.4rem;
 }
 
-#hud-speed {
+#hud-speed,
+#hud-wheel {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }

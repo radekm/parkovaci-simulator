@@ -1,55 +1,64 @@
-// Načtení jádra v Roc (WebAssembly) a obálka nad jeho funkcemi.
+// Obálka nad jádrem v Roc (WebAssembly). Funguje v prohlížeči i v Node.js.
 // Rozložení záznamů v paměti je popsané v docs/rozhrani.md.
 
-// core.wasm leží ve web/public/, Vite ho kopíruje beze změny
-const coreUrl = `${import.meta.env.BASE_URL}core.wasm`;
+import { createRocMemory } from './rocMemory.js';
 
-// Posuny polí záznamu Car (v počtu F64)
-const CAR_FIELDS = ['heading', 'speed', 'steer', 'x', 'y'];
-// Posuny polí záznamu Input (v počtu F64)
-const INPUT_FIELDS = ['brake', 'dt', 'steer_input', 'throttle'];
+// Roc řadí pole záznamu podle zarovnání a pak abecedně. Všechna naše pole
+// jsou F64, takže stačí abecední pořadí.
+function recordLayout(fields) {
+  return [...fields].sort();
+}
 
-export async function loadCore() {
-  let memory;
-  const imports = {
-    env: {
-      roc_crashed(ptr, len) {
-        const text = new TextDecoder().decode(new Uint8Array(memory.buffer, ptr, len));
-        throw new Error(`Roc crashed: ${text}`);
-      },
-    },
-  };
-  const response = await fetch(coreUrl);
-  const { instance } = await WebAssembly.instantiateStreaming(response, imports);
-  memory = instance.exports.memory;
-  const rocStep = instance.exports.roc_step;
+const CAR_STATE = recordLayout(['x', 'y', 'heading', 'speed', 'steer']);
+const CONTROLS = recordLayout(['throttle', 'steer_input', 'brake', 'dt']);
+const CAR_SPEC = recordLayout([
+  'length', 'width', 'wheelbase', 'rear_overhang', 'track', 'max_steer', 'steering_ratio',
+]);
 
-  // Pracovní oblast pro JS: nová stránka paměti, kam Roc nesahá.
-  const base = memory.grow(1) * 65536;
-  const carPtr = base;
-  const inputPtr = base + 64;
-  const outPtr = base + 128;
+// source: Response (nebo Promise<Response>) v prohlížeči, ArrayBuffer/Uint8Array v Node.js
+export async function instantiateCore(source) {
+  const rocMemory = createRocMemory();
+  const imports = { env: rocMemory.imports };
+  const { instance } = source instanceof ArrayBuffer || ArrayBuffer.isView(source)
+    ? await WebAssembly.instantiate(source, imports)
+    : await WebAssembly.instantiateStreaming(source, imports);
+  const { memory, roc_step: rocStep, roc_car_spec: rocCarSpec } = instance.exports;
+  rocMemory.attach(memory);
 
-  // Typovaná pole se musí vytvářet znovu, protože memory.grow mění buffer.
+  // Pracovní oblast pro záznamy předávané přes hranici
+  const statePtr = rocMemory.reserve(64);
+  const controlsPtr = rocMemory.reserve(64);
+  const outPtr = rocMemory.reserve(64);
+
+  // Typovaná pole se musí vytvářet znovu, protože memory.grow mění buffer
   const f64 = (ptr, count) => new Float64Array(memory.buffer, ptr, count);
 
-  function writeRecord(ptr, fields, record) {
+  function write(ptr, fields, record) {
     const view = f64(ptr, fields.length);
-    fields.forEach((name, i) => { view[i] = record[name]; });
+    fields.forEach((name, i) => {
+      if (typeof record[name] !== 'number') throw new Error(`Missing field ${name}`);
+      view[i] = record[name];
+    });
   }
 
-  function readRecord(ptr, fields) {
+  function read(ptr, fields) {
     const view = f64(ptr, fields.length);
     return Object.fromEntries(fields.map((name, i) => [name, view[i]]));
   }
 
+  rocCarSpec(outPtr, 0);
+  const carSpec = read(outPtr, CAR_SPEC);
+
   return {
-    // Jeden krok simulace: (stav auta, vstup) -> nový stav auta
-    step(car, input) {
-      writeRecord(carPtr, CAR_FIELDS, car);
-      writeRecord(inputPtr, INPUT_FIELDS, input);
-      rocStep(outPtr, carPtr, inputPtr);
-      return readRecord(outPtr, CAR_FIELDS);
+    // Rozměry a parametry auta hráče
+    carSpec,
+    // Jeden krok simulace: (stav auta, ovládání) -> nový stav auta
+    step(state, controls) {
+      write(statePtr, CAR_STATE, state);
+      write(controlsPtr, CONTROLS, controls);
+      rocStep(outPtr, statePtr, controlsPtr);
+      return read(outPtr, CAR_STATE);
     },
+    memoryStats: rocMemory.stats,
   };
 }

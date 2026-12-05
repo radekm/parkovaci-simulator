@@ -1,15 +1,12 @@
 // Vstupní bod aplikace: nabídka misí a přepínání do mise a zpět.
 
 import './style.css';
-import { loadCore } from './core.js';
+import { instantiateCore } from './core.js';
 import { createKeyboard } from './input.js';
 import { createLoop } from './loop.js';
 import { MISSIONS } from './missions.js';
 import { createWorld, applyPose } from './scene.js';
 import { loadCarModel, PLAYER_CAR } from './carModel.js';
-
-// Délka auta hráče v metrech (Citroën C4). Ve fázi 2 ji bude dodávat jádro.
-const PLAYER_CAR_LENGTH = 4.26;
 
 const elements = {
   canvas: document.querySelector('#view'),
@@ -18,16 +15,20 @@ const elements = {
   hud: document.querySelector('#hud'),
   hudMission: document.querySelector('#hud-mission'),
   hudSpeed: document.querySelector('#hud-speed'),
+  hudWheel: document.querySelector('#hud-wheel'),
   status: document.querySelector('#status'),
 };
 
-const [core, playerCar] = await Promise.all([
-  loadCore(),
-  loadCarModel({ ...PLAYER_CAR, length: PLAYER_CAR_LENGTH }),
-]).catch((error) => {
+let core;
+let playerCar;
+try {
+  // core.wasm leží ve web/public/, Vite ho kopíruje beze změny
+  core = await instantiateCore(fetch(`${import.meta.env.BASE_URL}core.wasm`));
+  playerCar = await loadCarModel(PLAYER_CAR, core.carSpec);
+} catch (error) {
   elements.status.textContent = `Hru se nepodařilo načíst: ${error.message}`;
   throw error;
-});
+}
 elements.status.hidden = true;
 
 const world = createWorld(elements.canvas);
@@ -42,7 +43,11 @@ const loop = createLoop({
   },
   render() {
     applyPose(playerCar, car);
-    elements.hudSpeed.textContent = `${Math.round(Math.abs(car.speed) * 3.6)} km/h`;
+    const gear = car.speed < -0.01 ? 'R' : 'D';
+    elements.hudSpeed.textContent = `${gear} ${Math.round(Math.abs(car.speed) * 3.6)} km/h`;
+    // Natočení volantu ve stupních (kladné = doleva)
+    const wheelDegrees = Math.round((car.steer * core.carSpec.steering_ratio * 180) / Math.PI);
+    elements.hudWheel.textContent = `volant ${wheelDegrees > 0 ? '↺' : wheelDegrees < 0 ? '↻' : ''} ${Math.abs(wheelDegrees)}°`;
     world.render(playerCar);
   },
 });

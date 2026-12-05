@@ -141,10 +141,11 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [x] GitHub Actions: sestavení a nasazení na GitHub Pages (od začátku, ať je vždy vidět aktuální stav).
 
 ### Fáze 2 – Model auta v Roc
-- [ ] `Vec2`, `Car` (řízení, plyn, couvání, brzda) + testy.
-- [ ] Napojení na JS: auto jezdí po prázdné ploše, kamera shora.
+- [x] `Car` (řízení, plyn, couvání, brzda) + testy. Kinematický model se středem zadní nápravy jako referenčním bodem, přesná integrace po kružnici, Ackermannova geometrie předních kol. Rozměry C4: délka 4,26 m, šířka 1,77 m, rozvor 2,61 m, rejd 34° (průměr otáčení ~10,6 m), volant 1,5 otáčky na doraz.
+- [x] Napojení na JS: auto jezdí po prázdné ploše, kamera shora.
 
 ### Fáze 3 – Pět pohledů
+- [ ] Natáčení předních kol modelu podle `Car.wheel_angles` (pokud to model umožní).
 - [ ] Výřezy plátna podle rozložení.
 - [ ] Kamera předním sklem, tři zrcátka (zrcadlený obraz), pohled shora.
 - [ ] HUD.
