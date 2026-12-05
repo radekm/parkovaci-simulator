@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parkovací simulátor</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <section id="menu" hidden>
+      <h1>Parkovací simulátor</h1>
+      <p class="lead">Vyberte misi. Zaparkujte do vyznačeného místa a do ničeho nenarazte.</p>
+      <ol id="mission-list"></ol>
+      <p class="controls">← → volant · ↑ ↓ jízda vpřed / vzad · mezerník brzda · Esc nabídka</p>
+    </section>
+
+    <div id="hud" hidden>
+      <span id="hud-mission"></span>
+      <span id="hud-speed">0 km/h</span>
+      <span class="hint">Esc – nabídka</span>
+    </div>
+
+    <p id="status">Načítám…</p>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

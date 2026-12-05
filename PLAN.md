@@ -135,10 +135,10 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [ ] **Kontrolní bod s autorem** – pokud cesta Roc → WASM nefunguje, probrat alternativy.
 
 ### Fáze 1 – Kostra webu
-- [ ] Vite + Three.js, prázdná scéna se zemí.
-- [ ] Nabídka misí, přechod do mise a zpět (Esc).
-- [ ] Herní smyčka s pevným krokem, čtení klávesnice.
-- [ ] GitHub Actions: sestavení a nasazení na GitHub Pages (od začátku, ať je vždy vidět aktuální stav).
+- [x] Vite + Three.js, prázdná scéna se zemí.
+- [x] Nabídka misí, přechod do mise a zpět (Esc).
+- [x] Herní smyčka s pevným krokem, čtení klávesnice.
+- [x] GitHub Actions: sestavení a nasazení na GitHub Pages (od začátku, ať je vždy vidět aktuální stav).
 
 ### Fáze 2 – Model auta v Roc
 - [ ] `Vec2`, `Car` (řízení, plyn, couvání, brzda) + testy.

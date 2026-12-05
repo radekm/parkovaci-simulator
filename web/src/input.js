@@ -1,0 +1,34 @@
+// Čtení klávesnice. Vrací aktuální stav ovládacích kláves.
+
+const CONTROL_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ']);
+
+export function createKeyboard(target = window) {
+  const pressed = new Set();
+
+  target.addEventListener('keydown', (event) => {
+    if (CONTROL_KEYS.has(event.key)) {
+      // Šipky a mezerník nesmí posouvat stránku
+      event.preventDefault();
+      pressed.add(event.key);
+    }
+  });
+  target.addEventListener('keyup', (event) => pressed.delete(event.key));
+  // Při ztrátě fokusu by klávesa zůstala „viset“
+  target.addEventListener('blur', () => pressed.clear());
+
+  return {
+    // Vstup pro jeden krok simulace (bez dt)
+    controls() {
+      const axis = (minus, plus) => (pressed.has(plus) ? 1 : 0) - (pressed.has(minus) ? 1 : 0);
+      return {
+        // Doleva = kladné natočení (proti směru hodinových ručiček)
+        steer_input: axis('ArrowRight', 'ArrowLeft'),
+        throttle: axis('ArrowDown', 'ArrowUp'),
+        brake: pressed.has(' ') ? 1 : 0,
+      };
+    },
+    clear() {
+      pressed.clear();
+    },
+  };
+}

@@ -1,0 +1,58 @@
+# Sestaví jádro v Roc a web a nasadí je na GitHub Pages.
+name: Build and deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  ROC_VERSION: 0.1.0
+  ROC_SHA256: 40f3e43f762dbf18597201739a6f645badcd05edbf9ea353805c5453a9336cfd
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Roc
+        run: |
+          FILE="roc-linux_x86_64-${ROC_VERSION}.tar.gz"
+          curl -fsSL -o "$FILE" "https://github.com/roc-lang/roc/releases/download/${ROC_VERSION}/${FILE}"
+          echo "${ROC_SHA256}  ${FILE}" | sha256sum --check
+          mkdir -p "$HOME/roc"
+          tar -xzf "$FILE" -C "$HOME/roc" --strip-components=1
+          echo "$HOME/roc" >> "$GITHUB_PATH"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

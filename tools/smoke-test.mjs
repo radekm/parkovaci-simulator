@@ -1,9 +1,9 @@
-// Kouřový test: načte build/core.wasm v Node.js a zavolá jeden krok simulace.
+// Kouřový test: načte web/public/core.wasm v Node.js a zavolá jeden krok simulace.
 // Spuštění: node tools/smoke-test.mjs
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const bytes = fs.readFileSync(new URL('../build/core.wasm', import.meta.url));
+const bytes = fs.readFileSync(new URL('../web/public/core.wasm', import.meta.url));
 const { instance } = await WebAssembly.instantiate(bytes, {
   env: {
     roc_crashed(ptr, len) {

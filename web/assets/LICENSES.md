@@ -54,6 +54,8 @@ Hra navíc za běhu mění barvu laku (materiálu karoserie) a měřítko modelu
 
 ## Důsledek pro projekt
 
-Kvůli licencím NC (nekomerční) se projekt včetně nasazení na GitHub Pages nesmí používat komerčně, dokud v něm jsou modely Škoda Rapid, VW Jetta a Hyundai ix25.
+**Projekt je nekomerční** kvůli třem modelům s licencí NC: Škoda Rapid, VW Jetta GLI a Hyundai ix25. Dokud jsou v projektu, nesmí se projekt (ani nasazení na GitHub Pages) používat komerčně.
+
+Citroën C4 je pod licencí CC BY 4.0 a komerční použití **neomezuje**. Pro komerční verzi by stačilo odstranit nebo nahradit jen tři modely výše.
 
 Názvy a podoba vozů (Citroën, Škoda, Volkswagen, Hyundai) jsou ochranné známky svých vlastníků. Projekt s nimi není nijak spojen.

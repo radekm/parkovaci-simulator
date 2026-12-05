@@ -6,10 +6,10 @@ Stav: **prototyp z fáze 0**. Ve fázi 2 se rozšíří o skutečný model auta,
 
 ```sh
 ./scripts/build-core.sh       # vyžaduje Roc 0.1.0 v PATH
-node tools/smoke-test.mjs     # ověří, že build/core.wasm funguje
+node tools/smoke-test.mjs     # ověří, že web/public/core.wasm funguje
 ```
 
-Skript vytvoří prázdný relokovatelný WASM objekt `platform/targets/wasm32/host.wasm` a zavolá `roc build --target=wasm32`. Výsledek je `build/core.wasm` (~11 kB).
+Skript vytvoří prázdný relokovatelný WASM objekt `platform/targets/wasm32/host.wasm` a zavolá `roc build --target=wasm32`. Výsledek je `web/public/core.wasm` (~11 kB).
 
 ## Platforma
 

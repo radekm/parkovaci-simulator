@@ -1,10 +1,10 @@
 #!/usr/bin/env sh
-# Sestaví jádro v Roc do WebAssembly (výstup: build/core.wasm).
+# Sestaví jádro v Roc do WebAssembly (výstup: web/public/core.wasm).
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOST_DIR="$ROOT/platform/targets/wasm32"
-OUT_DIR="$ROOT/build"
+OUT_DIR="$ROOT/web/public"
 
 # Prázdný relokovatelný WASM objekt jako "hostitel" – vše ostatní dělá JS.
 mkdir -p "$HOST_DIR" "$OUT_DIR"
