@@ -152,16 +152,19 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [x] Pohled shora: větší, přiblížení klávesami + a −, značky kol vlastního auta (natáčejí se).
 
 ### Fáze 4 – Kolize a vyhodnocení
-- [ ] `Collision` (SAT) + testy.
-- [ ] `Mission`, vyhodnocení úspěchu a selhání + testy.
-- [ ] Obrazovka výsledku.
+- [x] `Collision` (SAT) + testy.
+- [x] `Mission`, vyhodnocení úspěchu a selhání + testy (`Game`).
+- [x] Obrazovka výsledku (zopakovat misi – Enter, nabídka – Esc). Cílové místo se během odpočtu 1 s zbarví zeleně.
 
 ### Fáze 5 – Mise
-- [ ] Pět misí podle zadání, vyzkoušet, že jsou všechny splnitelné (ideálně test v Roc s předem nahranou sekvencí vstupů).
+- [x] Pět misí podle zadání (`core/Missions.roc`, popis v `docs/mise.md`).
+- [x] Splnitelnost: test v Roc s předem nahranou sekvencí vstupů pro každou misi (`core/MissionSolutions.roc`), sekvence hledá `tools/solve-missions.mjs`.
+- [x] Mise 5 nejde zacouvat na jeden zátah (ověřeno nástrojem, ulička 3,75 m).
 
 ### Fáze 6 – Grafika
 - [x] Vybrat a schválit modely aut, zapsat zdroje a licence (`web/assets/LICENSES.md`).
-- [ ] Nahradit kvádry modely, značení na zemi, obrubníky.
+- [x] Scéna mise z popisu v jádře: modely zaparkovaných aut (Škoda Rapid, VW Jetta, Hyundai ix25, C4) v barvách podle mise, značení na zemi, obrubníky, chodníky, zdi, sloupy.
+- [ ] Doladit vzhled (textury povrchů, strop garáže, osvětlení).
 
 ### Fáze 7 – Dokončení
 - [ ] Doladit parametry jízdy hraním.
@@ -169,7 +172,8 @@ docs/            dokumentace (česky), mj. rozhrani.md
 
 ## 4. Otevřené otázky
 
-Žádné.
+- Rozměry misí zvolené při implementaci (čekají na potvrzení autorem): mezera pro podélné stání 6,5 m (při 6 m šlo na dva oblouky zacouvat jen při rozjezdu v rozmezí ±15 cm), v misi 2 vjezd naproti volnému místu, v misi 5 ulička 3,75 m (při 4 m ještě šlo zacouvat na jeden zátah). Podrobnosti v `docs/mise.md`.
+- Obrazovka výsledku nabízí kromě návratu do nabídky i zopakování mise (Enter). Zadání to nezmiňuje – ponechat?
 
 ## 5. Rozhodnuté otázky
 

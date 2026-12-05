@@ -8,6 +8,7 @@ Hra běží na https://radekm.github.io/parkovaci-simulator/.
 - Plán a zadání: [PLAN.md](PLAN.md)
 - Rozhraní mezi Roc a JavaScriptem: [docs/rozhrani.md](docs/rozhrani.md)
 - Jak se počítá pohyb auta (se stopami kol): [docs/model-auta.md](docs/model-auta.md)
+- Mise, kolize a vyhodnocení: [docs/mise.md](docs/mise.md)
 
 ## Ovládání
 
@@ -17,6 +18,7 @@ Hra běží na https://radekm.github.io/parkovaci-simulator/.
 | ↑ / ↓ | jízda dopředu / dozadu |
 | mezerník | brzda |
 | + / − | přiblížení / oddálení pohledu shora |
+| Enter | po skončení mise: zkusit znovu |
 | Esc | návrat do nabídky misí |
 
 ## Sestavení
