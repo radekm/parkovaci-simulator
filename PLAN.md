@@ -103,7 +103,9 @@ JS ──► Three.js: 1 scéna, 5 kamer, 1 renderer (výřezy plátna)
   ```
 - Zrcátka: kamera umístěná v místě zrcátka a otočená dozadu. Obraz se vodorovně převrátí (render do textury a zobrazení zrcadleně), aby odpovídal skutečnému zrcadlu.
 - Pohled předním sklem z místa řidiče, v popředí částečně vidět palubní deska a kapota.
-- 3D modely aut ve formátu glTF (`.glb`) s licencí CC0. Kolizní obdélník určuje Roc, model se na něj škáluje.
+- 3D modely aut ve formátu glTF (`.glb`) ze Sketchfabu, v `web/assets/models/`. Zdroje a licence jsou v `web/assets/LICENSES.md`. Kolizní obdélník určuje Roc, model se na něj škáluje.
+- Hráč řídí **Citroën C4 v khaki zelené** (výchozí odstín `#6b6a3d`, doladí se při finálním osvětlení). Lak tvoří materiály `PEINTURE_C4_BLEU`, `PEINTURE_C4_B1` a `PEINTURE_C4_gris`.
+- Zaparkovaná auta okolo: Škoda Rapid, VW Jetta GLI, Hyundai ix25 a další C4 v různých barvách.
 - Malý HUD: rychlost, směr jízdy (D/R), ukazatel natočení volantu.
 
 ### Nasazení
@@ -156,7 +158,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [ ] Pět misí podle zadání, vyzkoušet, že jsou všechny splnitelné (ideálně test v Roc s předem nahranou sekvencí vstupů).
 
 ### Fáze 6 – Grafika
-- [ ] Najít a schválit CC0 modely aut (a případně prostředí), zapsat licence.
+- [x] Vybrat a schválit modely aut, zapsat zdroje a licence (`web/assets/LICENSES.md`).
 - [ ] Nahradit kvádry modely, značení na zemi, obrubníky.
 
 ### Fáze 7 – Dokončení
@@ -165,7 +167,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 
 ## 4. Otevřené otázky
 
-1. **Zdroj 3D modelů:** návrh je Kenney „Car Kit“ (CC0). Čeká na povolení přístupu k serveru `kenney.nl` a na schválení konkrétních modelů.
+Žádné.
 
 ## 5. Rozhodnuté otázky
 
@@ -173,3 +175,4 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Směr zaparkování (čelem dovnitř či ven) se nehodnotí. (2026-12-05)
 - Hra se nasazuje na GitHub Pages. (2026-12-05)
 - Web: Vite + čistý JavaScript, Three.js z npm. (2026-12-05)
+- Modely aut ze Sketchfabu (C4 pod CC BY, ostatní pod CC BY-NC/BY-NC-SA). Hráč řídí khaki zelený Citroën C4, ostatní modely stojí okolo. Projekt je proto nekomerční. (2026-12-05)
