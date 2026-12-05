@@ -26,6 +26,8 @@ Parkovací simulátor běžící v prohlížeči. Jádro (auto, fyzika, kolize, 
 | ↓ | jízda dozadu (couvání), obdobně pomalá |
 | mezerník | brzda |
 | Q / E | rozhlížení – řidič otočí hlavu doleva / doprava (jen pohled předním sklem) |
+| V | přepnutí pohledu v rohu: shora, zezadu zleva, zezadu zprava, skrytý |
+| + / − | přiblížení / oddálení pohledu v rohu |
 | Esc | návrat do nabídky |
 
 Navržené hodnoty (doladí se hraním):
@@ -152,6 +154,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [x] HUD.
 - [x] Pohled shora: větší, přiblížení klávesami + a −, značky kol vlastního auta (natáčejí se).
 - [x] Rozhlížení do stran v pohledu předním sklem (Q/E), plynulé otáčení hlavy kolem osy krku; kamery zrcátek se neotáčejí.
+- [x] Přepínání pohledu v rohu klávesou V: shora, zezadu zleva, zezadu zprava, skrytý; + a − mění měřítko či vzdálenost kamery.
 
 ### Fáze 4 – Kolize a vyhodnocení
 - [x] `Collision` (SAT) + testy.
@@ -191,3 +194,4 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Obrazovka výsledku nabízí zopakování mise (Enter) i návrat do nabídky (Esc). (2026-12-05)
 - Modely aut ze Sketchfabu (C4 pod CC BY, ostatní pod CC BY-NC/BY-NC-SA). Hráč řídí khaki zelený Citroën C4, ostatní modely stojí okolo. Projekt je proto nekomerční. (2026-12-05)
 - Rozhlížení klávesami Q/E: hlava se otáčí, dokud je klávesa stisknutá, doleva až 110°, doprava až 130° (přes rameno); po puštění se plynule vrátí dopředu. Při couvání se hlava sama neotáčí. (2026-12-06)
+- Pohled v rohu se přepíná klávesou V cyklicky (shora → zezadu zleva → zezadu zprava → skrytý). V pohledech zezadu mění + a − vzdálenost kamery od auta. (2026-12-06)

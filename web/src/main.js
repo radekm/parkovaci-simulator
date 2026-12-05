@@ -54,6 +54,7 @@ const views = createViews({
   scene: world.scene,
   car: playerCar,
   carConfig: PLAYER_CAR,
+  carSpec: core.carSpec,
   overlay: elements.viewFrames,
 });
 window.addEventListener('resize', () => views.resize());
@@ -169,8 +170,10 @@ window.addEventListener('keydown', (event) => {
   if (!elements.menu.hidden) return;
   if (event.key === 'Escape') showMenu();
   if (event.key === 'Enter' && !elements.result.hidden) startMission(missionIndex);
-  if (event.key === '+' || event.key === '=') views.zoomTop(1);
-  if (event.key === '-') views.zoomTop(-1);
+  if (event.key === '+' || event.key === '=') views.zoomInset(1);
+  if (event.key === '-') views.zoomInset(-1);
+  // Přepnutí pohledu v rohu (podle fyzické klávesy, nezáleží na rozložení)
+  if (event.code === 'KeyV' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) views.cycleInset();
 });
 
 showMenu();

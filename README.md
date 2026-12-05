@@ -18,7 +18,8 @@ Hra běží na https://radekm.github.io/parkovaci-simulator/.
 | ↑ / ↓ | jízda dopředu / dozadu |
 | mezerník | brzda |
 | Q / E | rozhlížení: otočení hlavy doleva / doprava (po puštění se pohled vrátí dopředu) |
-| + / − | přiblížení / oddálení pohledu shora |
+| V | pohled v rohu: shora → zezadu zleva → zezadu zprava → skrytý |
+| + / − | přiblížení / oddálení pohledu v rohu |
 | Enter | po skončení mise: zkusit znovu |
 | Esc | návrat do nabídky misí |
 

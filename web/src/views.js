@@ -1,5 +1,6 @@
 // Pět pohledů na jednu scénu: přední sklo (celé plátno), tři zrcátka nahoře
-// a pohled shora v rohu. Rozložení obrazovky je v PLAN.md.
+// a pohled v rohu (shora, zezadu zleva, zezadu zprava, nebo skrytý).
+// Rozložení obrazovky je v PLAN.md.
 
 import * as THREE from 'three';
 import { DRIVER_ONLY_LAYER } from './missionScene.js';
@@ -21,6 +22,17 @@ const MIRROR_FOV = { left: 24, interior: 36, right: 30 };
 // Kolik metrů terénu je vidět na výšku v pohledu shora (mění se klávesami + a -)
 const TOP_VIEW_HEIGHTS = [8, 11, 15, 20, 28, 40];
 const DEFAULT_TOP_VIEW = 2;
+// Režimy pohledu v rohu v pořadí, v jakém je přepíná klávesa V
+export const INSET_MODES = ['top', 'rearLeft', 'rearRight', 'hidden'];
+// Pohledy zezadu z boku: vzdálenost kamery od středu auta (m, mění se
+// klávesami + a -), úhel od osy auta do strany a výška nad zemí
+const CHASE_DISTANCES = [4.5, 6, 8, 11, 15];
+const DEFAULT_CHASE = 2;
+const CHASE_SIDE_ANGLE = THREE.MathUtils.degToRad(35);
+const CHASE_ELEVATION = THREE.MathUtils.degToRad(22);
+// Výška bodu na autě, kam se kamera dívá (m)
+const CHASE_TARGET_HEIGHT = 0.7;
+const CHASE_VERTICAL_FOV = 45;
 // Vrstva objektů viditelných jen v pohledu shora (značky kol)
 export const TOP_ONLY_LAYER = 1;
 // Vrstva obrazu na sklech zrcátek, vidí ji jen pohled předním sklem
@@ -42,7 +54,7 @@ export const HEAD = {
   neckToEyes: 0.1,
 };
 
-export function createViews({ renderer, scene, car, carConfig, overlay }) {
+export function createViews({ renderer, scene, car, carConfig, carSpec, overlay }) {
   const canvas = renderer.domElement;
 
   // --- Přední sklo: kamera v očích řidiče, pohybuje se s autem ---
@@ -109,7 +121,33 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
   top.layers.enable(TOP_ONLY_LAYER);
   let topZoom = DEFAULT_TOP_VIEW;
 
+  // --- Pohled zezadu z boku: kamera pevně spojená s autem ---
+  // Strop garáže (vrstva DRIVER_ONLY_LAYER) nevidí, stejně jako pohled shora,
+  // protože kamera je výš než strop.
+  const chase = new THREE.PerspectiveCamera(CHASE_VERTICAL_FOV, 1, 0.1, 300);
+  car.add(chase);
+  let chaseZoom = DEFAULT_CHASE;
+  // Střed auta v soustavě auta (počátek je ve středu zadní nápravy); rozměry z jádra
+  const carCenterX = carSpec.length / 2 - carSpec.rear_overhang;
+  let insetMode = 'top';
+
+  // Umístí kameru za auto na levou (side = -1) nebo pravou (side = 1) stranu
+  function placeChase(side) {
+    const distance = CHASE_DISTANCES[chaseZoom];
+    const horizontal = distance * Math.cos(CHASE_ELEVATION);
+    // Dozadu je v soustavě auta -x, doprava +z
+    chase.position.set(
+      carCenterX - horizontal * Math.cos(CHASE_SIDE_ANGLE),
+      CHASE_TARGET_HEIGHT + distance * Math.sin(CHASE_ELEVATION),
+      side * horizontal * Math.sin(CHASE_SIDE_ANGLE),
+    );
+    chase.up.set(0, 1, 0);
+    // lookAt pracuje ve světových souřadnicích
+    chase.lookAt(new THREE.Vector3(carCenterX, CHASE_TARGET_HEIGHT, 0).applyMatrix4(car.matrixWorld));
+  }
+
   // Rámečky pohledů v HTML (popisky a okraje)
+  const frames = {};
   for (const [key, rect] of Object.entries(LAYOUT)) {
     const frame = document.createElement('div');
     frame.className = `view-frame view-${key}`;
@@ -120,6 +158,7 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
       height: `${rect[3] * 100}%`,
     });
     overlay.append(frame);
+    frames[key] = frame;
   }
 
   // Obdélník v pixelech pro WebGL (počátek vlevo dole)
@@ -153,6 +192,9 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
     }
 
     updateTopProjection();
+    const insetRect = pixelRect(LAYOUT.top);
+    chase.aspect = insetRect.width / insetRect.height;
+    chase.updateProjectionMatrix();
   }
 
   function updateTopProjection() {
@@ -171,10 +213,21 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
 
   return {
     resize,
-    // Přiblížení (+1) a oddálení (-1) pohledu shora
-    zoomTop(direction) {
-      topZoom = THREE.MathUtils.clamp(topZoom - direction, 0, TOP_VIEW_HEIGHTS.length - 1);
-      updateTopProjection();
+    // Přiblížení (+1) a oddálení (-1) pohledu v rohu: shora mění měřítko,
+    // zezadu vzdálenost kamery od auta
+    zoomInset(direction) {
+      if (insetMode === 'top') {
+        topZoom = THREE.MathUtils.clamp(topZoom - direction, 0, TOP_VIEW_HEIGHTS.length - 1);
+        updateTopProjection();
+      } else if (insetMode !== 'hidden') {
+        chaseZoom = THREE.MathUtils.clamp(chaseZoom - direction, 0, CHASE_DISTANCES.length - 1);
+      }
+    },
+    // Další režim pohledu v rohu (shora → zezadu zleva → zezadu zprava → skrytý)
+    cycleInset() {
+      insetMode = INSET_MODES[(INSET_MODES.indexOf(insetMode) + 1) % INSET_MODES.length];
+      frames.top.hidden = insetMode === 'hidden';
+      return insetMode;
     },
     // Hlava zpět dopředu (nová mise)
     resetHead() {
@@ -198,10 +251,15 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
       // 2) Přední sklo přes celé plátno
       renderInto(pixelRect([0, 0, 1, 1]), windshield);
 
-      // 3) Pohled shora
-      top.position.set(car.position.x, 100, car.position.z);
-      top.lookAt(car.position.x, 0, car.position.z);
-      renderInto(pixelRect(LAYOUT.top), top);
+      // 3) Pohled v rohu
+      if (insetMode === 'top') {
+        top.position.set(car.position.x, 100, car.position.z);
+        top.lookAt(car.position.x, 0, car.position.z);
+        renderInto(pixelRect(LAYOUT.top), top);
+      } else if (insetMode !== 'hidden') {
+        placeChase(insetMode === 'rearLeft' ? -1 : 1);
+        renderInto(pixelRect(LAYOUT.top), chase);
+      }
 
       // 4) Zrcátka (převrácený obraz)
       for (const mirror of mirrors) {
