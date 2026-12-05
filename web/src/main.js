@@ -6,7 +6,8 @@ import { createKeyboard } from './input.js';
 import { createLoop } from './loop.js';
 import { MISSIONS } from './missions.js';
 import { createWorld, applyPose } from './scene.js';
-import { loadCarModel, PLAYER_CAR } from './carModel.js';
+import { loadCarModel, updateWheels, PLAYER_CAR } from './carModel.js';
+import { createViews } from './views.js';
 
 const elements = {
   canvas: document.querySelector('#view'),
@@ -16,6 +17,7 @@ const elements = {
   hudMission: document.querySelector('#hud-mission'),
   hudSpeed: document.querySelector('#hud-speed'),
   hudWheel: document.querySelector('#hud-wheel'),
+  viewFrames: document.querySelector('#view-frames'),
   status: document.querySelector('#status'),
 };
 
@@ -33,6 +35,17 @@ elements.status.hidden = true;
 
 const world = createWorld(elements.canvas);
 world.scene.add(playerCar);
+const views = createViews({
+  renderer: world.renderer,
+  scene: world.scene,
+  car: playerCar,
+  carConfig: PLAYER_CAR,
+  overlay: elements.viewFrames,
+});
+window.addEventListener('resize', () => views.resize());
+
+// Ve vývojovém režimu je scéna dostupná z konzole prohlížeče (ladění)
+if (import.meta.env.DEV) window.parkingSim = { world, playerCar };
 const keyboard = createKeyboard();
 
 let car = null;
@@ -43,28 +56,31 @@ const loop = createLoop({
   },
   render() {
     applyPose(playerCar, car);
+    updateWheels(playerCar, core.wheelAngles(car.steer), car.distance);
     const gear = car.speed < -0.01 ? 'R' : 'D';
     elements.hudSpeed.textContent = `${gear} ${Math.round(Math.abs(car.speed) * 3.6)} km/h`;
     // Natočení volantu ve stupních (kladné = doleva)
     const wheelDegrees = Math.round((car.steer * core.carSpec.steering_ratio * 180) / Math.PI);
     elements.hudWheel.textContent = `volant ${wheelDegrees > 0 ? '↺' : wheelDegrees < 0 ? '↻' : ''} ${Math.abs(wheelDegrees)}°`;
-    world.render(playerCar);
+    views.render();
   },
 });
 
 function startMission(index) {
-  car = { x: 0, y: 0, heading: 0, speed: 0, steer: 0 };
+  car = { x: 0, y: 0, heading: 0, speed: 0, steer: 0, distance: 0 };
   keyboard.clear();
   elements.hudMission.textContent = MISSIONS[index].title;
   elements.menu.hidden = true;
   elements.hud.hidden = false;
-  world.resize();
+  elements.viewFrames.hidden = false;
+  views.resize();
   loop.start();
 }
 
 function showMenu() {
   loop.stop();
   elements.hud.hidden = true;
+  elements.viewFrames.hidden = true;
   elements.menu.hidden = false;
   elements.missionList.querySelector('button')?.focus();
 }

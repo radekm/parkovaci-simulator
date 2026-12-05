@@ -1,4 +1,4 @@
-// Three.js scéna: renderer, světla, země a kamera.
+// Three.js scéna: renderer, světla a země.
 // Jediné místo, kde se převádějí souřadnice jádra (x, y na zemi) do Three.js.
 
 import * as THREE from 'three';
@@ -9,7 +9,7 @@ export function toThree(x, y, height = 0) {
   return new THREE.Vector3(x, height, -y);
 }
 
-// Natočení objektu podle úhlu heading z jádra
+// Umístí objekt podle polohy a natočení z jádra
 export function applyPose(object, { x, y, heading }) {
   object.position.copy(toThree(x, y));
   object.rotation.set(0, heading, 0);
@@ -32,39 +32,16 @@ export function createWorld(canvas) {
 
   // Asfaltová plocha
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(200, 200),
+    new THREE.PlaneGeometry(400, 400),
     new THREE.MeshStandardMaterial({ color: 0x4d4f52, roughness: 0.95 }),
   );
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
   // Pomocná mřížka po 1 m (do doby, než budou mise mít vlastní značení)
-  const grid = new THREE.GridHelper(200, 200, 0x6a6c70, 0x5a5c60);
+  const grid = new THREE.GridHelper(400, 400, 0x6a6c70, 0x5a5c60);
   grid.position.y = 0.005;
   scene.add(grid);
 
-  // Prozatímní pohled shora za autem; pět pohledů přijde ve fázi 3
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 500);
-
-  function resize() {
-    const { clientWidth: width, clientHeight: height } = canvas;
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  return {
-    scene,
-    render(followed) {
-      if (followed) {
-        const target = followed.position;
-        camera.position.set(target.x, 22, target.z + 12);
-        camera.lookAt(target);
-      }
-      renderer.render(scene, camera);
-    },
-    resize,
-  };
+  return { renderer, scene };
 }

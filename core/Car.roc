@@ -27,15 +27,16 @@ Car :: [].{
 
     # Stav auta na začátku mise
     at_rest : { x : F64, y : F64, heading : F64 } -> State
-    at_rest = |{ x, y, heading }| { x, y, heading, speed: 0.0, steer: 0.0 }
+    at_rest = |{ x, y, heading }| { x, y, heading, speed: 0.0, steer: 0.0, distance: 0.0 }
 
     # Jeden krok simulace
     step : State, Controls -> State
     step = |state, controls| {
         steer = steer_after(state.steer, controls.steer_input, controls.dt)
         speed = speed_after(state.speed, controls)
-        pose = move_along_arc(state, speed * controls.dt, curvature(steer))
-        { x: pose.x, y: pose.y, heading: pose.heading, speed, steer }
+        travel = speed * controls.dt
+        pose = move_along_arc(state, travel, curvature(steer))
+        { x: pose.x, y: pose.y, heading: pose.heading, speed, steer, distance: state.distance + travel }
     }
 
     # Natočení levého a pravého předního kola (Ackermann)
@@ -65,7 +66,8 @@ Spec : {
     steering_ratio : F64,
 }
 
-State : { x : F64, y : F64, heading : F64, speed : F64, steer : F64 }
+# distance: ujetá dráha zadní nápravy se znaménkem (pro otáčení kol)
+State : { x : F64, y : F64, heading : F64, speed : F64, steer : F64, distance : F64 }
 
 # throttle: +1 šipka nahoru, -1 šipka dolů, 0 nic
 # steer_input: +1 doleva, -1 doprava
@@ -183,7 +185,7 @@ idle = { throttle: 0.0, steer_input: 0.0, brake: 0.0, dt }
 # Rovně vpřed: auto zůstává na ose x a nepřekročí 8 km/h
 expect {
     s = drive(start, gas, 600)
-    close(s.y, 0.0) and close(s.heading, 0.0) and close(s.speed, max_speed_forward) and s.x > 10.0
+    close(s.y, 0.0) and close(s.heading, 0.0) and close(s.speed, max_speed_forward) and s.x > 10.0 and close(s.distance, s.x)
 }
 
 # Rozjezd je plynulý: po 1 s ještě není na maximu, po 4 s už ano

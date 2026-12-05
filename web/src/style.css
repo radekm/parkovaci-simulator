@@ -119,3 +119,29 @@ body {
   place-items: center;
   margin: 0;
 }
+
+/* Rámečky pohledů (zrcátka, pohled shora) nad plátnem */
+#view-frames {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.view-frame {
+  position: absolute;
+  border: 3px solid #15181b;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.view-mirrorLeft,
+.view-mirrorRight {
+  border-radius: 18px 18px 26px 26px;
+}
+
+.view-mirrorInterior {
+  border-radius: 10px;
+}
+
+.view-top {
+  border-radius: 6px;
+}

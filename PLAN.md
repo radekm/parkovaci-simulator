@@ -145,10 +145,10 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [x] Napojení na JS: auto jezdí po prázdné ploše, kamera shora.
 
 ### Fáze 3 – Pět pohledů
-- [ ] Natáčení předních kol modelu podle `Car.wheel_angles` (pokud to model umožní).
-- [ ] Výřezy plátna podle rozložení.
-- [ ] Kamera předním sklem, tři zrcátka (zrcadlený obraz), pohled shora.
-- [ ] HUD.
+- [x] Natáčení předních kol (Ackermann) a otáčení všech kol podle ujeté dráhy.
+- [x] Výřezy plátna podle rozložení.
+- [x] Kamera předním sklem, tři zrcátka (zrcadlený obraz), pohled shora.
+- [x] HUD.
 
 ### Fáze 4 – Kolize a vyhodnocení
 - [ ] `Collision` (SAT) + testy.

@@ -9,7 +9,8 @@ function recordLayout(fields) {
   return [...fields].sort();
 }
 
-const CAR_STATE = recordLayout(['x', 'y', 'heading', 'speed', 'steer']);
+const CAR_STATE = recordLayout(['x', 'y', 'heading', 'speed', 'steer', 'distance']);
+const WHEEL_ANGLES = recordLayout(['left', 'right']);
 const CONTROLS = recordLayout(['throttle', 'steer_input', 'brake', 'dt']);
 const CAR_SPEC = recordLayout([
   'length', 'width', 'wheelbase', 'rear_overhang', 'track', 'max_steer', 'steering_ratio',
@@ -22,7 +23,9 @@ export async function instantiateCore(source) {
   const { instance } = source instanceof ArrayBuffer || ArrayBuffer.isView(source)
     ? await WebAssembly.instantiate(source, imports)
     : await WebAssembly.instantiateStreaming(source, imports);
-  const { memory, roc_step: rocStep, roc_car_spec: rocCarSpec } = instance.exports;
+  const {
+    memory, roc_step: rocStep, roc_car_spec: rocCarSpec, roc_wheel_angles: rocWheelAngles,
+  } = instance.exports;
   rocMemory.attach(memory);
 
   // Pracovní oblast pro záznamy předávané přes hranici
@@ -58,6 +61,11 @@ export async function instantiateCore(source) {
       write(controlsPtr, CONTROLS, controls);
       rocStep(outPtr, statePtr, controlsPtr);
       return read(outPtr, CAR_STATE);
+    },
+    // Natočení levého a pravého předního kola (Ackermann)
+    wheelAngles(steer) {
+      rocWheelAngles(outPtr, steer);
+      return read(outPtr, WHEEL_ANGLES);
     },
     memoryStats: rocMemory.stats,
   };

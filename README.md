@@ -7,6 +7,7 @@ Hra běží na https://radekm.github.io/parkovaci-simulator/.
 - Pravidla projektu: [AGENTS.md](AGENTS.md)
 - Plán a zadání: [PLAN.md](PLAN.md)
 - Rozhraní mezi Roc a JavaScriptem: [docs/rozhrani.md](docs/rozhrani.md)
+- Jak se počítá pohyb auta (se stopami kol): [docs/model-auta.md](docs/model-auta.md)
 
 ## Ovládání
 
