@@ -1,0 +1,175 @@
+# Plán: Parkovací simulátor
+
+Parkovací simulátor běžící v prohlížeči. Jádro (auto, fyzika, kolize, mise) je napsané v Roc 0.1 a zkompilované do WebAssembly, vizualizace používá Three.js.
+
+## 1. Zadání
+
+### Průběh hry
+
+1. Po spuštění se zobrazí **nabídka misí**.
+2. Uživatel vybere misi a zobrazí se **pět pohledů** na jednu scénu:
+   - levé zrcátko,
+   - vnitřní (prostřední) zrcátko,
+   - pravé zrcátko,
+   - pohled předním sklem,
+   - pohled shora na celou situaci.
+3. Uživatel řídí auto, dokud misi nesplní nebo s autem do něčeho nenarazí.
+4. Po úspěchu či selhání se zobrazí výsledek a návrat do nabídky.
+5. **Esc** kdykoli ukončí misi a vrátí do nabídky.
+
+### Ovládání
+
+| Klávesa | Funkce |
+|---|---|
+| ← / → | otáčení volantem; volant **zůstane natočený** i po puštění klávesy |
+| ↑ | jízda dopředu, auto mírně zrychluje až na nízkou rychlost („pomalá jednička“) |
+| ↓ | jízda dozadu (couvání), obdobně pomalá |
+| mezerník | brzda |
+| Esc | návrat do nabídky |
+
+Navržené hodnoty (doladí se hraním):
+
+- maximální rychlost vpřed cca **8 km/h**, vzad cca **6 km/h**,
+- zrychlení cca **0,8 m/s²** (k max. rychlosti za ~3 s),
+- bez plynu auto pomalu zpomaluje (odpor), brzda zastaví z max. rychlosti za ~0,5 s,
+- šipka proti směru jízdy (↓ při jízdě vpřed, ↑ při couvání) auto nejdřív zabrzdí a teprve po zastavení se rozjede opačným směrem,
+- maximální rejd předních kol cca **35°**, otočení z dorazu na doraz cca 2 s.
+
+### Selhání mise
+
+Kontakt karoserie auta s překážkou:
+
+- jiná auta, zdi, sloupy,
+- **vysoký obrubník**.
+
+Překážkou **není** nízký (pojezdový) obrubník ani vodorovné značení (čáry).
+
+### Úspěch mise
+
+Současně platí po dobu **1 sekundy**:
+
+- celý obrys auta leží uvnitř vyznačeného obdélníku,
+- auto stojí (rychlost téměř 0),
+- odchylka natočení auta od osy místa je nejvýše **±10°**; nezáleží na tom, zda auto stojí čelem dovnitř, nebo ven (jak zaparkuje, je na uživateli).
+
+Bez časového limitu, bez bodování.
+
+### Mise
+
+1. **Podélné stání vpravo** – mezi dvěma auty u pravého okraje (vysoký obrubník).
+2. **Podélné stání vlevo** – totéž u levého okraje (např. jednosměrka).
+3. **Kolmé stání** – místo v řadě mezi auty, dostatek prostoru před řadou.
+4. **Šikmé stání** – místa pod úhlem ~45–60°, vjíždí se dopředu.
+5. **Kolmé stání v úzkém prostoru** – místo mezi auty, před řadou je málo místa (protější řada aut nebo zeď). Mise je navržená na couvání, které nejde na jeden zátah; směr zaparkování ale není vynucený.
+
+## 2. Architektura
+
+```
+Klávesnice ──► JS (web/) ──vstup──► Roc jádro (core/, WASM)
+                  ▲                        │
+                  └──── stav auta, stav ◄──┘
+                        mise, události
+JS ──► Three.js: 1 scéna, 5 kamer, 1 renderer (výřezy plátna)
+```
+
+### Jádro v Roc (`core/`)
+
+- `Vec2` – 2D vektory a transformace.
+- `Car` – kinematický „bicycle“ model s Ackermannovým řízením (při parkovacích rychlostech stačí, smyk pneumatik se neřeší). Stav: poloha, natočení, rychlost, úhel volantu. Rozměry vycházejí z běžného auta nižší střední třídy (~4,3 × 1,8 m, rozvor ~2,6 m).
+- `Collision` – test průniku natočených obdélníků (SAT). Auto i překážky jsou obdélníky na rovině země. Při max. rychlosti ~2,2 m/s a kroku 1/60 s se auto posune o méně než 4 cm, takže průlet překážkou nehrozí.
+- `Mission` – popis mise: start auta, překážky, cílový obdélník, povolené natočení.
+- `Missions` – konkrétních pět misí.
+- `Game` – hlavní funkce `step : State, Input, dt -> State` a vyhodnocení výsledku (`Running`, `Crashed`, `Parked`).
+
+### Hostitel a rozhraní (`platform/`, `web/src/core.js`)
+
+- Roc se kompiluje pro `wasm32`. JS načte `.wasm` a volá exportované funkce, např. `init(missionIndex)`, `step(inputBits)` a funkce na čtení stavu.
+- Data se předávají jako ploché pole čísel v paměti WASM. Formát je popsán v `docs/rozhrani.md`.
+- Popis mise (překážky, cílový obdélník) si JS přečte z jádra při startu mise a podle něj postaví scénu.
+
+### Vizualizace (`web/`)
+
+- **Vite** jako vývojový server a bundler, **Three.js** z npm, čistý JavaScript (ES moduly).
+- Jeden `WebGLRenderer`, pět kamer, každá se kreslí do svého výřezu (`setViewport` + `setScissor`).
+- Rozložení obrazovky:
+  ```
+  ┌──────────┬────────────┬──────────┐
+  │ L zrcátko│ vnitřní zr.│ P zrcátko│
+  ├──────────┴────────────┴──────────┤
+  │                       ┌────────┐ │
+  │   pohled předním sklem│ shora  │ │
+  │                       └────────┘ │
+  └──────────────────────────────────┘
+  ```
+- Zrcátka: kamera umístěná v místě zrcátka a otočená dozadu. Obraz se vodorovně převrátí (render do textury a zobrazení zrcadleně), aby odpovídal skutečnému zrcadlu.
+- Pohled předním sklem z místa řidiče, v popředí částečně vidět palubní deska a kapota.
+- 3D modely aut ve formátu glTF (`.glb`) s licencí CC0. Kolizní obdélník určuje Roc, model se na něj škáluje.
+- Malý HUD: rychlost, směr jízdy (D/R), ukazatel natočení volantu.
+
+### Nasazení
+
+- Hra poběží na **GitHub Pages** (`https://radekm.github.io/parkovaci-simulator/`).
+- GitHub Actions při každém pushi do `master` sestaví Roc jádro do WASM a web pomocí Vite a výsledek nasadí na Pages. Vite proto používá `base: '/parkovaci-simulator/'`.
+
+### Struktura repozitáře
+
+```
+AGENTS.md        pravidla
+PLAN.md          tento plán
+README.md        jak projekt sestavit a spustit
+core/            Roc jádro + testy
+platform/        Roc platforma a hostitel pro WASM
+web/             index.html, src/*.js, assets/
+docs/            dokumentace (česky), mj. rozhrani.md
+.github/         workflow pro sestavení a nasazení na GitHub Pages
+```
+
+## 3. Postup (fáze)
+
+### Fáze 0 – Ověření technologie (nejvyšší riziko)
+- [ ] Nainstalovat Roc 0.1.0, zjistit, jak v této verzi funguje cíl `wasm32` a platformy.
+- [ ] Minimální prototyp: funkce v Roc (např. `step` posouvající bod), zkompilovaná do WASM, volaná z JS v prohlížeči.
+- [ ] Rozhodnout tvar platformy/hostitele a zapsat ho do `docs/rozhrani.md`.
+- [ ] **Kontrolní bod s autorem** – pokud cesta Roc → WASM nefunguje, probrat alternativy.
+
+### Fáze 1 – Kostra webu
+- [ ] Vite + Three.js, prázdná scéna se zemí.
+- [ ] Nabídka misí, přechod do mise a zpět (Esc).
+- [ ] Herní smyčka s pevným krokem, čtení klávesnice.
+- [ ] GitHub Actions: sestavení a nasazení na GitHub Pages (od začátku, ať je vždy vidět aktuální stav).
+
+### Fáze 2 – Model auta v Roc
+- [ ] `Vec2`, `Car` (řízení, plyn, couvání, brzda) + testy.
+- [ ] Napojení na JS: auto jezdí po prázdné ploše, kamera shora.
+
+### Fáze 3 – Pět pohledů
+- [ ] Výřezy plátna podle rozložení.
+- [ ] Kamera předním sklem, tři zrcátka (zrcadlený obraz), pohled shora.
+- [ ] HUD.
+
+### Fáze 4 – Kolize a vyhodnocení
+- [ ] `Collision` (SAT) + testy.
+- [ ] `Mission`, vyhodnocení úspěchu a selhání + testy.
+- [ ] Obrazovka výsledku.
+
+### Fáze 5 – Mise
+- [ ] Pět misí podle zadání, vyzkoušet, že jsou všechny splnitelné (ideálně test v Roc s předem nahranou sekvencí vstupů).
+
+### Fáze 6 – Grafika
+- [ ] Najít a schválit CC0 modely aut (a případně prostředí), zapsat licence.
+- [ ] Nahradit kvádry modely, značení na zemi, obrubníky.
+
+### Fáze 7 – Dokončení
+- [ ] Doladit parametry jízdy hraním.
+- [ ] `README.md` a dokumentace v `docs/`.
+
+## 4. Otevřené otázky
+
+1. **Zdroj 3D modelů:** návrh je Kenney „Car Kit“ (CC0). Čeká na povolení přístupu k serveru `kenney.nl` a na schválení konkrétních modelů.
+
+## 5. Rozhodnuté otázky
+
+- Šipka proti směru jízdy nejdřív brzdí, pak se auto rozjede opačně. (2026-12-05)
+- Směr zaparkování (čelem dovnitř či ven) se nehodnotí. (2026-12-05)
+- Hra se nasazuje na GitHub Pages. (2026-12-05)
+- Web: Vite + čistý JavaScript, Three.js z npm. (2026-12-05)
