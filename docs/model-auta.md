@@ -56,7 +56,7 @@ Pohled předním sklem je z očí řidiče (sedí vlevo) a má vodorovné zorné
 | Situace | Chování |
 |---|---|
 | ↑ / ↓ | plynulý rozjezd; nejvýše 8 km/h vpřed, 6 km/h vzad, maximum za ~4 s |
-| bez plynu | pomalé dojetí (0,4 m/s²) |
+| bez plynu | auto zpomaluje 1,5 m/s² – z 8 km/h zastaví do 1,5 s na ~1,6 m |
 | šipka proti směru jízdy | brzdí (3 m/s²), po zastavení se auto rozjede opačně |
 | mezerník | brzda (4,5 m/s², z 8 km/h stojí do 0,5 s) |
 | volant | zůstává natočený i po puštění šipky |

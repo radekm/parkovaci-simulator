@@ -100,7 +100,7 @@ max_acceleration = 1.0
 min_acceleration = 0.15
 acceleration_time = 0.8
 # Zpomalení bez plynu (valivý odpor + motor), brzdou a šipkou proti směru jízdy
-coast_deceleration = 0.4
+coast_deceleration = 1.5
 brake_deceleration = 4.5
 reverse_deceleration = 3.0
 # Rychlost otáčení volantu: 1,5 otáčky za 1,2 s
@@ -232,11 +232,14 @@ expect {
     s.speed == 0.0
 }
 
-# Bez plynu auto pomalu zastaví samo a necouvá
+# Bez plynu auto samo zastaví a necouvá: z 8 km/h do 1,5 s a na méně
+# než 1,7 m (puštění šipky skoro jako jemné brzdění), ale ne hned
 expect {
     moving = drive(start, gas, 600)
-    s = drive(moving, idle, 600)
-    s.speed == 0.0
+    slowing = drive(moving, idle, 30)
+    s = drive(moving, idle, 90)
+    after = drive(moving, idle, 600)
+    slowing.speed > 0.5 and s.speed == 0.0 and s.x - moving.x < 1.7 and after.speed == 0.0
 }
 
 # Volant zůstane natočený a nepřekročí doraz
