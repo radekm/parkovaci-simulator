@@ -127,9 +127,9 @@ docs/            dokumentace (česky), mj. rozhrani.md
 ## 3. Postup (fáze)
 
 ### Fáze 0 – Ověření technologie (nejvyšší riziko)
-- [ ] Nainstalovat Roc 0.1.0, zjistit, jak v této verzi funguje cíl `wasm32` a platformy.
-- [ ] Minimální prototyp: funkce v Roc (např. `step` posouvající bod), zkompilovaná do WASM, volaná z JS v prohlížeči.
-- [ ] Rozhodnout tvar platformy/hostitele a zapsat ho do `docs/rozhrani.md`.
+- [x] Nainstalovat Roc 0.1.0, zjistit, jak v této verzi funguje cíl `wasm32` a platformy.
+- [x] Minimální prototyp: funkce v Roc (např. `step` posouvající bod), zkompilovaná do WASM, volaná z JS v prohlížeči.
+- [x] Rozhodnout tvar platformy/hostitele a zapsat ho do `docs/rozhrani.md`.
 - [ ] **Kontrolní bod s autorem** – pokud cesta Roc → WASM nefunguje, probrat alternativy.
 
 ### Fáze 1 – Kostra webu
