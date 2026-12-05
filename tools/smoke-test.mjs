@@ -34,6 +34,33 @@ assert.equal(state.speed, 0);
 const angles = core.wheelAngles(0.3);
 assert.ok(angles.left > 0.3 && angles.right < 0.3 && angles.right > 0);
 
+// Mise: pět misí s cílem a prvky scény z jádra
+assert.equal(core.missions.length, 5);
+for (const mission of core.missions) {
+  assert.ok(mission.features.length > 0);
+  assert.ok(mission.target.length > core.carSpec.length && mission.target.width > core.carSpec.width);
+  for (const feature of mission.features) {
+    assert.ok(feature.kind, `unknown feature kind in ${JSON.stringify(feature)}`);
+    if (feature.kind === 'parkedCar') assert.ok(feature.model && feature.color > 0);
+  }
+}
+
+// Start mise: auto stojí na startu, mise běží
+let game = core.startGame(2);
+assert.deepEqual({ x: game.x, y: game.y, heading: game.heading }, core.missions[2].start);
+assert.equal(game.status, 'running');
+assert.equal(game.obstacle, null);
+
+// Kolmé stání: rovně a pak plný rejd doleva vede do řady aut → náraz do auta
+const forward = { throttle: 1, steer_input: 0, brake: 0, dt };
+for (let i = 0; i < 200; i++) game = core.stepGame(2, game, forward);
+for (let i = 0; i < 600 && game.status === 'running'; i++) game = core.stepGame(2, game, { ...forward, steer_input: 1 });
+assert.equal(game.status, 'crashed');
+assert.equal(game.obstacle, 'car');
+assert.equal(game.speed, 0);
+// Po nárazu se stav už nemění
+assert.deepEqual(core.stepGame(2, game, forward), game);
+
 // Paměť: každá alokace Rocu je zase uvolněna (žádný únik za běhu)
 const { allocations, deallocations } = core.memoryStats;
 assert.equal(allocations, deallocations, `allocations ${allocations}, deallocations ${deallocations}`);
