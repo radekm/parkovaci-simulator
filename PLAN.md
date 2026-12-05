@@ -172,8 +172,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 
 ## 4. Otevřené otázky
 
-- Rozměry misí zvolené při implementaci (čekají na potvrzení autorem): mezera pro podélné stání 6,5 m (při 6 m šlo na dva oblouky zacouvat jen při rozjezdu v rozmezí ±15 cm), v misi 2 vjezd naproti volnému místu, v misi 5 ulička 3,75 m (při 4 m ještě šlo zacouvat na jeden zátah). Podrobnosti v `docs/mise.md`.
-- Obrazovka výsledku nabízí kromě návratu do nabídky i zopakování mise (Enter). Zadání to nezmiňuje – ponechat?
+- Rozměry misí zvolené při implementaci (čekají na potvrzení autorem): v misi 2 vjezd naproti volnému místu, v misi 5 ulička 3,75 m (při 4 m ještě šlo zacouvat na jeden zátah). Podrobnosti v `docs/mise.md`.
 
 ## 5. Rozhodnuté otázky
 
@@ -181,4 +180,6 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Směr zaparkování (čelem dovnitř či ven) se nehodnotí. (2026-12-05)
 - Hra se nasazuje na GitHub Pages. (2026-12-05)
 - Web: Vite + čistý JavaScript, Three.js z npm. (2026-12-05)
+- Mezera pro podélné stání je 6,3 m (délka auta + 2 m). (2026-12-05)
+- Obrazovka výsledku nabízí zopakování mise (Enter) i návrat do nabídky (Esc). (2026-12-05)
 - Modely aut ze Sketchfabu (C4 pod CC BY, ostatní pod CC BY-NC/BY-NC-SA). Hráč řídí khaki zelený Citroën C4, ostatní modely stojí okolo. Projekt je proto nekomerční. (2026-12-05)

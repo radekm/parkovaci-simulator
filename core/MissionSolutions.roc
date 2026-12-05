@@ -51,14 +51,14 @@ expect outcome(3, solution_3) != Parked
 # Kdo v podélném stání vpravo začne couvat o 1,5 m později, narazí do
 # zadního auta
 expect {
-    late = List.map(solution_1, |segment| if segment.steps == 680 { { ..segment, steps: 720 } } else { segment })
+    late = List.map(solution_1, |segment| if segment.steps == 672 { { ..segment, steps: 712 } } else { segment })
     outcome(0, late) == Crashed(Car)
 }
 
 # 1. Podélné stání vpravo
 solution_1 : List(MissionSolutions.Segment)
 solution_1 = [
-    { throttle: 1.0, steer_input: 0.0, brake: 0.0, steps: 680 },
+    { throttle: 1.0, steer_input: 0.0, brake: 0.0, steps: 672 },
     { throttle: 0.0, steer_input: 0.0, brake: 1.0, steps: 30 },
     { throttle: 0.0, steer_input: -1.0, brake: 0.0, steps: 73 },
     { throttle: -1.0, steer_input: 0.0, brake: 0.0, steps: 168 },
@@ -67,14 +67,14 @@ solution_1 = [
     { throttle: -1.0, steer_input: 0.0, brake: 0.0, steps: 164 },
     { throttle: 0.0, steer_input: 0.0, brake: 1.0, steps: 22 },
     { throttle: 0.0, steer_input: -1.0, brake: 0.0, steps: 73 },
-    { throttle: 1.0, steer_input: 0.0, brake: 0.0, steps: 20 },
-    { throttle: 0.0, steer_input: 0.0, brake: 0.0, steps: 61 },
+    { throttle: 1.0, steer_input: 0.0, brake: 0.0, steps: 10 },
+    { throttle: 0.0, steer_input: 0.0, brake: 0.0, steps: 1 },
 ]
 
 # 2. Podélné stání vlevo
 solution_2 : List(MissionSolutions.Segment)
 solution_2 = [
-    { throttle: 1.0, steer_input: 0.0, brake: 0.0, steps: 684 },
+    { throttle: 1.0, steer_input: 0.0, brake: 0.0, steps: 676 },
     { throttle: 0.0, steer_input: 0.0, brake: 1.0, steps: 30 },
     { throttle: 0.0, steer_input: 1.0, brake: 0.0, steps: 73 },
     { throttle: -1.0, steer_input: 0.0, brake: 0.0, steps: 168 },
@@ -83,7 +83,7 @@ solution_2 = [
     { throttle: -1.0, steer_input: 0.0, brake: 0.0, steps: 172 },
     { throttle: 0.0, steer_input: 0.0, brake: 1.0, steps: 22 },
     { throttle: 0.0, steer_input: 1.0, brake: 0.0, steps: 73 },
-    { throttle: 0.0, steer_input: 0.0, brake: 0.0, steps: 61 },
+    { throttle: 0.0, steer_input: 0.0, brake: 0.0, steps: 1 },
 ]
 
 # 3. Kolmé stání

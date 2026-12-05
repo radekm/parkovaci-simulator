@@ -129,12 +129,12 @@ bay_car = |car, k, near, far, forward_in, shift| {
 # --- Mise 1: podélné stání vpravo ---
 #
 # Ulice vede na východ, vpravo (na jihu) je vysoký obrubník s hranou y = 0.
-# Mezi zaparkovanými auty je mezera 6,5 m (délka auta + 2,2 m). Auto začíná v jízdním pruhu za
-# řadou aut.
+# Mezi zaparkovanými auty je mezera 6,3 m (délka auta + 2 m). Auto začíná
+# v jízdním pruhu za řadou aut.
 
 parallel_right : Mission.Spec
 parallel_right = {
-    gap = 6.5
+    gap = 6.3
     behind = curb_row(
         [{ car: jetta(silver), gap: 0.9 }, { car: c4(red), gap: 1.1 }, { car: rapid(white), gap: gap }],
         -4.483 - 1.1 - 4.26 - 0.9 - 4.702,
@@ -168,7 +168,7 @@ parallel_right = {
 
 parallel_left : Mission.Spec
 parallel_left = {
-    gap = 6.5
+    gap = 6.3
     behind = curb_row(
         [{ car: rapid(graphite), gap: 1.0 }, { car: ix25(white), gap: 0.9 }, { car: c4(silver), gap: gap }],
         -4.26 - 0.9 - 4.3 - 1.0 - 4.483,

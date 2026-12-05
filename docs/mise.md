@@ -59,9 +59,9 @@ Souřadnice jsou v metrech, osa x vede na východ, y na sever. Auto vždy začí
 
 ### 1. Podélné stání vpravo
 
-Obousměrná ulice, vpravo vysoký obrubník (hrana y = 0), za ním chodník a domy. U obrubníku stojí řada aut 0,25 m od obrubníku, mezi dvěma z nich je mezera **6,5 m** (délka C4 + 2,2 m). Cíl je 6,3 × 2,2 m; auto tedy smí stát nejvýš 0,43 m od obrubníku.
+Obousměrná ulice, vpravo vysoký obrubník (hrana y = 0), za ním chodník a domy. U obrubníku stojí řada aut 0,25 m od obrubníku, mezi dvěma z nich je mezera **6,3 m** (délka C4 + 2 m). Cíl je 6,1 × 2,2 m; auto tedy smí stát nejvýš 0,43 m od obrubníku.
 
-Mezera 6 m by na dva oblouky s plným rejdem šla zacouvat jen při rozjezdu v úzkém rozmezí ±15 cm, proto je o půl metru delší.
+Mezera 6 m by na dva oblouky s plným rejdem šla zacouvat jen při rozjezdu v úzkém rozmezí ±15 cm, proto je o něco delší.
 
 ### 2. Podélné stání vlevo
 
