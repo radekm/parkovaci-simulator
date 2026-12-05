@@ -31,7 +31,7 @@ Navržené hodnoty (doladí se hraním):
 
 - maximální rychlost vpřed cca **8 km/h**, vzad cca **6 km/h**,
 - zrychlení cca **0,8 m/s²** (k max. rychlosti za ~3 s),
-- bez plynu auto pomalu zpomaluje (odpor), brzda zastaví z max. rychlosti za ~0,5 s,
+- bez plynu auto zpomaluje (1,5 m/s², zastaví z max. rychlosti za ~1,5 s), brzda zastaví z max. rychlosti za ~0,5 s,
 - šipka proti směru jízdy (↓ při jízdě vpřed, ↑ při couvání) auto nejdřív zabrzdí a teprve po zastavení se rozjede opačným směrem,
 - maximální rejd předních kol cca **35°**, otočení z dorazu na doraz cca 2 s.
 
@@ -172,7 +172,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 
 ## 4. Otevřené otázky
 
-- Rozměry misí zvolené při implementaci (čekají na potvrzení autorem): v misi 2 vjezd naproti volnému místu, v misi 5 ulička 3,75 m (při 4 m ještě šlo zacouvat na jeden zátah). Podrobnosti v `docs/mise.md`.
+- Mise 5: ulička 3,75 m (při 4 m ještě šlo zacouvat na jeden zátah) – čeká na potvrzení autorem. Podrobnosti v `docs/mise.md`.
 
 ## 5. Rozhodnuté otázky
 
@@ -180,6 +180,9 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Směr zaparkování (čelem dovnitř či ven) se nehodnotí. (2026-12-05)
 - Hra se nasazuje na GitHub Pages. (2026-12-05)
 - Web: Vite + čistý JavaScript, Three.js z npm. (2026-12-05)
+- Mise 2: naproti volnému místu je vjezd do dvora (mezera v řadě aut). Zatím se nijak nevykresluje, má nízkou prioritu. (2026-12-05)
+- Pohled předním sklem má vodorovné zorné pole 115°, pohled shora je v pravém dolním rohu přes palubní desku. (2026-12-05)
+- Po puštění šipky auto zpomaluje 1,5 m/s² (z 8 km/h zastaví na ~1,6 m). (2026-12-05)
 - Pomalý náraz do vysokého obrubníku auto jen zastaví, mise pokračuje. Hranice 3 km/h zvolena při implementaci. (2026-12-05)
 - Mezera pro podélné stání je 6,3 m (délka auta + 2 m). (2026-12-05)
 - Obrazovka výsledku nabízí zopakování mise (Enter) i návrat do nabídky (Esc). (2026-12-05)
