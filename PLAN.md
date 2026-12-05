@@ -149,6 +149,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - [x] Výřezy plátna podle rozložení.
 - [x] Kamera předním sklem, tři zrcátka (zrcadlený obraz), pohled shora.
 - [x] HUD.
+- [x] Pohled shora: větší, přiblížení klávesami + a −, značky kol vlastního auta (natáčejí se).
 
 ### Fáze 4 – Kolize a vyhodnocení
 - [ ] `Collision` (SAT) + testy.

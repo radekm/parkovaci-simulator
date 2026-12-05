@@ -67,6 +67,24 @@ export async function loadCarModel(config, spec) {
   return group;
 }
 
+// Značky kol nad střechou, viditelné jen v pohledu shora (kola jsou jinak
+// schovaná pod karoserií). Natáčejí se spolu s předními koly.
+export function addTopViewWheelMarkers(group, layer) {
+  const wheels = group.userData.wheels;
+  if (!wheels) return;
+  const geometry = new THREE.BoxGeometry(wheels.radius * 2, 0.02, wheels.width);
+  const material = new THREE.MeshBasicMaterial({ color: 0x111111 });
+  const edge = new THREE.LineBasicMaterial({ color: 0xffc04d });
+  for (const wheel of wheels.all) {
+    const marker = new THREE.Mesh(geometry, material);
+    marker.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), edge));
+    // Nad střechou (střed kola je ve výšce poloměru)
+    marker.position.y = 2.2;
+    marker.traverse((object) => object.layers.set(layer));
+    wheel.steer.add(marker);
+  }
+}
+
 // Nastaví natočení předních kol a otočení všech kol podle ujeté dráhy
 export function updateWheels(group, angles, distance) {
   const wheels = group.userData.wheels;
@@ -107,6 +125,7 @@ function rigWheels(group, tireMaterial) {
   }
 
   let radius = 0;
+  let width = 0;
   const wheels = {};
   const claimed = new Set();
   for (const [key, parts] of Object.entries(corners)) {
@@ -115,6 +134,7 @@ function rigWheels(group, tireMaterial) {
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     radius = Math.max(radius, size.y / 2);
+    width = Math.max(width, size.z);
 
     // Oblast kola: vše, co se celé vejde do válce kola (s rezervou do stran)
     const region = new THREE.Box3(
@@ -138,5 +158,5 @@ function rigWheels(group, tireMaterial) {
     wheels[key] = { steer, spin };
   }
 
-  return { ...wheels, all: Object.values(wheels), radius };
+  return { ...wheels, all: Object.values(wheels), radius, width };
 }

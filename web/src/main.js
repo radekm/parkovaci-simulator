@@ -6,8 +6,8 @@ import { createKeyboard } from './input.js';
 import { createLoop } from './loop.js';
 import { MISSIONS } from './missions.js';
 import { createWorld, applyPose } from './scene.js';
-import { loadCarModel, updateWheels, PLAYER_CAR } from './carModel.js';
-import { createViews } from './views.js';
+import { loadCarModel, updateWheels, addTopViewWheelMarkers, PLAYER_CAR } from './carModel.js';
+import { createViews, TOP_ONLY_LAYER } from './views.js';
 
 const elements = {
   canvas: document.querySelector('#view'),
@@ -35,6 +35,7 @@ elements.status.hidden = true;
 
 const world = createWorld(elements.canvas);
 world.scene.add(playerCar);
+addTopViewWheelMarkers(playerCar, TOP_ONLY_LAYER);
 const views = createViews({
   renderer: world.renderer,
   scene: world.scene,
@@ -95,7 +96,10 @@ MISSIONS.forEach((mission, index) => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && elements.menu.hidden) showMenu();
+  if (!elements.menu.hidden) return;
+  if (event.key === 'Escape') showMenu();
+  if (event.key === '+' || event.key === '=') views.zoomTop(1);
+  if (event.key === '-') views.zoomTop(-1);
 });
 
 showMenu();

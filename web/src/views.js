@@ -8,13 +8,16 @@ export const LAYOUT = {
   mirrorLeft: [0.02, 0.03, 0.24, 0.2],
   mirrorInterior: [0.33, 0.02, 0.34, 0.13],
   mirrorRight: [0.74, 0.03, 0.24, 0.2],
-  top: [0.71, 0.6, 0.27, 0.37],
+  top: [0.66, 0.5, 0.32, 0.47],
 };
 
 // Vodorovné zorné pole zrcátek (stupně). Pravé zrcátko bývá vypuklé, proto širší.
 const MIRROR_FOV = { left: 24, interior: 36, right: 30 };
-// Kolik metrů terénu je vidět na výšku v pohledu shora
-const TOP_VIEW_HEIGHT = 24;
+// Kolik metrů terénu je vidět na výšku v pohledu shora (mění se klávesami + a -)
+const TOP_VIEW_HEIGHTS = [8, 11, 15, 20, 28, 40];
+const DEFAULT_TOP_VIEW = 2;
+// Vrstva objektů viditelných jen v pohledu shora (značky kol)
+export const TOP_ONLY_LAYER = 1;
 
 export function createViews({ renderer, scene, car, carConfig, overlay }) {
   const canvas = renderer.domElement;
@@ -56,6 +59,8 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
   // --- Pohled shora: pravoúhlé promítání, sever nahoře, sleduje auto ---
   const top = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
   top.up.set(0, 0, -1);
+  top.layers.enable(TOP_ONLY_LAYER);
+  let topZoom = DEFAULT_TOP_VIEW;
 
   // Rámečky pohledů v HTML (popisky a okraje)
   for (const [key, rect] of Object.entries(LAYOUT)) {
@@ -101,8 +106,12 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
       mirror.camera.updateProjectionMatrix();
     }
 
+    updateTopProjection();
+  }
+
+  function updateTopProjection() {
     const rect = pixelRect(LAYOUT.top);
-    const halfHeight = TOP_VIEW_HEIGHT / 2;
+    const halfHeight = TOP_VIEW_HEIGHTS[topZoom] / 2;
     const halfWidth = halfHeight * (rect.width / rect.height);
     Object.assign(top, { left: -halfWidth, right: halfWidth, top: halfHeight, bottom: -halfHeight });
     top.updateProjectionMatrix();
@@ -116,6 +125,11 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
 
   return {
     resize,
+    // Přiblížení (+1) a oddálení (-1) pohledu shora
+    zoomTop(direction) {
+      topZoom = THREE.MathUtils.clamp(topZoom - direction, 0, TOP_VIEW_HEIGHTS.length - 1);
+      updateTopProjection();
+    },
     render() {
       car.updateMatrixWorld(true);
 

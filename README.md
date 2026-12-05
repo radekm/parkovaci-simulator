@@ -16,6 +16,7 @@ Hra běží na https://radekm.github.io/parkovaci-simulator/.
 | ← / → | volant |
 | ↑ / ↓ | jízda dopředu / dozadu |
 | mezerník | brzda |
+| + / − | přiblížení / oddálení pohledu shora |
 | Esc | návrat do nabídky misí |
 
 ## Sestavení

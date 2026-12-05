@@ -38,7 +38,7 @@ python3 tools/plot-wheel-tracks.py /tmp/trace.json docs/img/stopy-kol.png
 
 ![Přední sklo, tři zrcátka a pohled shora](img/pet-pohledu.png)
 
-Pohled předním sklem je z očí řidiče (sedí vlevo). Zrcátka jsou kamery umístěné v zrcátkách auta, které se dívají dozadu; jejich obraz se vodorovně převrací jako ve skutečném zrcadle. V bočních zrcátkách je u vnitřního okraje vidět bok vlastního auta. Pravé zrcátko má širší záběr (vypuklé zrcadlo). Pohled shora má sever vždy nahoře a sleduje auto. Na snímku stojí kolem testovací auta.
+Pohled předním sklem je z očí řidiče (sedí vlevo). Zrcátka jsou kamery umístěné v zrcátkách auta, které se dívají dozadu; jejich obraz se vodorovně převrací jako ve skutečném zrcadle. V bočních zrcátkách je u vnitřního okraje vidět bok vlastního auta. Pravé zrcátko má širší záběr (vypuklé zrcadlo). Pohled shora má sever vždy nahoře, sleduje auto a dá se přibližovat klávesami + a −. Kola vlastního auta jsou v něm vyznačená černými obdélníky s oranžovým okrajem nad střechou (jinak by je zakrývala karoserie); přední se natáčejí s volantem. Na snímku stojí kolem testovací auta.
 
 ## Parametry (Citroën C4, 1. generace)
 
