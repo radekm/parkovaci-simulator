@@ -10,7 +10,27 @@
 # nápravy (Ackermannova geometrie). Skutečné vnitřní kolo se natáčí víc
 # a vnější méně; to počítá `wheel_angles`.
 
+import Collision
+
 Car :: [].{
+    Spec : {
+        length : F64,
+        width : F64,
+        wheelbase : F64,
+        rear_overhang : F64,
+        track : F64,
+        max_steer : F64,
+        steering_ratio : F64,
+    }
+
+    # distance: ujetá dráha zadní nápravy se znaménkem (pro otáčení kol)
+    State : { x : F64, y : F64, heading : F64, speed : F64, steer : F64, distance : F64 }
+
+    # throttle: +1 šipka nahoru, -1 šipka dolů, 0 nic
+    # steer_input: +1 doleva, -1 doprava
+    # brake: 1 mezerník, jinak 0
+    Controls : { throttle : F64, steer_input : F64, brake : F64, dt : F64 }
+
     # Rozměry a parametry auta – Citroën C4 (1. generace, 5 dveří)
     spec : Spec
     spec = {
@@ -39,6 +59,20 @@ Car :: [].{
         { x: pose.x, y: pose.y, heading: pose.heading, speed, steer, distance: state.distance + travel }
     }
 
+    # Obrys karoserie (kolizní obdélník). Střed obdélníku leží před zadní
+    # nápravou o polovinu délky minus zadní převis.
+    outline : State -> Collision.Rect
+    outline = |state| {
+        offset = spec.length / 2.0 - spec.rear_overhang
+        {
+            x: state.x + offset * F64.cos(state.heading),
+            y: state.y + offset * F64.sin(state.heading),
+            heading: state.heading,
+            length: spec.length,
+            width: spec.width,
+        }
+    }
+
     # Natočení levého a pravého předního kola (Ackermann)
     wheel_angles : F64 -> { left : F64, right : F64 }
     wheel_angles = |steer| {
@@ -55,24 +89,6 @@ Car :: [].{
         }
     }
 }
-
-Spec : {
-    length : F64,
-    width : F64,
-    wheelbase : F64,
-    rear_overhang : F64,
-    track : F64,
-    max_steer : F64,
-    steering_ratio : F64,
-}
-
-# distance: ujetá dráha zadní nápravy se znaménkem (pro otáčení kol)
-State : { x : F64, y : F64, heading : F64, speed : F64, steer : F64, distance : F64 }
-
-# throttle: +1 šipka nahoru, -1 šipka dolů, 0 nic
-# steer_input: +1 doleva, -1 doprava
-# brake: 1 mezerník, jinak 0
-Controls : { throttle : F64, steer_input : F64, brake : F64, dt : F64 }
 
 # --- Parametry jízdy ---
 
@@ -113,7 +129,7 @@ steer_after = |steer, steer_input, dt| {
     clamp(steer + steer_input * wheel_rate * dt, -max, max)
 }
 
-speed_after : F64, Controls -> F64
+speed_after : F64, Car.Controls -> F64
 speed_after = |speed, controls| {
     { throttle, brake, dt } = { throttle: controls.throttle, brake: controls.brake, dt: controls.dt }
     if brake > 0.0 {
@@ -139,7 +155,7 @@ curvature : F64 -> F64
 curvature = |steer| F64.tan(steer) / Car.spec.wheelbase
 
 # Přesný posun po kružnici o délku oblouku `distance` (záporná = couvání)
-move_along_arc : State, F64, F64 -> { x : F64, y : F64, heading : F64 }
+move_along_arc : Car.State, F64, F64 -> { x : F64, y : F64, heading : F64 }
 move_along_arc = |state, distance, kappa| {
     heading = state.heading
     if F64.abs(kappa * distance) < 1.0e-9 {
@@ -166,7 +182,7 @@ close : F64, F64 -> Bool
 close = |a, b| F64.abs(a - b) < 1.0e-6
 
 # Simuluje `steps` kroků se stejným ovládáním
-drive : State, Controls, U64 -> State
+drive : Car.State, Car.Controls, U64 -> Car.State
 drive = |state, controls, steps| {
     var $s = state
     var $i = 0
@@ -254,4 +270,17 @@ expect {
 expect {
     angles = Car.wheel_angles(deg(20.0))
     angles.left > deg(20.0) and angles.right < deg(20.0) and angles.right > 0.0
+}
+
+# Obrys: zadní nárazník je 0,73 m za zadní nápravou, přední 3,53 m před ní
+expect {
+    rect = Car.outline(Car.at_rest({ x: 1.0, y: 2.0, heading: deg(90.0) }))
+    close(rect.x, 1.0) and close(rect.y, 2.0 + 4.26 / 2.0 - 0.73) and rect.length == 4.26 and rect.width == 1.77
+}
+
+expect {
+    rect = Car.outline(Car.at_rest({ x: 0.0, y: 0.0, heading: 0.0 }))
+    back = rect.x - rect.length / 2.0
+    front = rect.x + rect.length / 2.0
+    close(back, -0.73) and close(front, 3.53)
 }
