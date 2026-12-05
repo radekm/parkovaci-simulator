@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { DRIVER_ONLY_LAYER } from './missionScene.js';
+import { addMirrorGlass } from './mirrorGlass.js';
 
 // Obdélníky pohledů jako zlomky plátna: [vlevo, nahoře, šířka, výška]
 export const LAYOUT = {
@@ -22,6 +23,8 @@ const TOP_VIEW_HEIGHTS = [8, 11, 15, 20, 28, 40];
 const DEFAULT_TOP_VIEW = 2;
 // Vrstva objektů viditelných jen v pohledu shora (značky kol)
 export const TOP_ONLY_LAYER = 1;
+// Vrstva obrazu na sklech zrcátek, vidí ji jen pohled předním sklem
+const WINDSHIELD_ONLY_LAYER = 3;
 
 export function createViews({ renderer, scene, car, carConfig, overlay }) {
   const canvas = renderer.domElement;
@@ -52,6 +55,15 @@ export function createViews({ renderer, scene, car, carConfig, overlay }) {
     const target = new THREE.WebGLRenderTarget(1, 1, { samples: 4 });
     return { name, layoutKey, camera, target, horizontalFov: MIRROR_FOV[name] };
   });
+
+  // Obraz zrcátek i přímo na jejich sklech v pohledu předním sklem
+  windshield.layers.enable(WINDSHIELD_ONLY_LAYER);
+  addMirrorGlass(
+    car,
+    carConfig,
+    Object.fromEntries(mirrors.map((mirror) => [mirror.name, mirror.target.texture])),
+    WINDSHIELD_ONLY_LAYER,
+  );
 
   // Čtverec, na který se vykreslí obraz zrcátka, převrácený vodorovně
   const quadScene = new THREE.Scene();

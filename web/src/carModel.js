@@ -30,6 +30,10 @@ export const PLAYER_CAR = {
     interior: { x: 1.62, y: 1.28, z: 0, yaw: 0, pitch: -0.04 },
     right: { x: 1.78, y: 1.02, z: 0.96, yaw: 0.1, pitch: -0.05 },
   },
+  // Síť se skly obou bočních zrcátek (obraz zrcátek se kreslí na ni)
+  mirrorGlassMesh: 'Object_96',
+  // Vnitřní zrcátko v modelu chybí, dokreslí se: střed skla a rozměry (m)
+  interiorMirror: { x: 1.72, y: 1.37, z: 0, width: 0.25, height: 0.07 },
 };
 
 // Modely zaparkovaných aut podle kódu modelu z jádra (Mission.CarModel).
@@ -106,7 +110,7 @@ function mergeByMaterial(group) {
 
 // Kopie geometrie s atributy ve Float32 a s indexy (modely jsou kvantizované,
 // celočíselné souřadnice nejde přímo transformovat maticí)
-function toFloatGeometry(source) {
+export function toFloatGeometry(source) {
   const geometry = new THREE.BufferGeometry();
   for (const [name, attribute] of Object.entries(source.attributes)) {
     const { count, itemSize } = attribute;
