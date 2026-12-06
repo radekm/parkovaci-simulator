@@ -178,7 +178,6 @@ docs/            dokumentace (česky), mj. rozhrani.md
 
 ## 4. Otevřené otázky
 
-- Mise 5: ulička 3,4 m (po zavedení seříznutých rohů šlo při 3,5 m ještě zacouvat na jeden zátah) – čeká na potvrzení autorem. Podrobnosti v `docs/mise.md`.
 
 ## 5. Rozhodnuté otázky
 
@@ -196,3 +195,4 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Rozhlížení klávesami Q/E: hlava se otáčí, dokud je klávesa stisknutá, doleva až 110°, doprava až 130° (přes rameno); po puštění se plynule vrátí dopředu. Při couvání se hlava sama neotáčí. (2026-12-06)
 - Pohled v rohu se přepíná klávesou V cyklicky (shora → zezadu zleva → zezadu zprava → skrytý). V pohledech zezadu mění + a − vzdálenost kamery od auta. (2026-12-06)
 - Kolizní tvar aut má seříznuté rohy pod 45° (osmiúhelník), velikost seříznutí je změřená z 3D modelů pro přední a zadní rohy zvlášť. Ostré rohy obdélníku hlásily náraz, i když byla vidět mezera. Zrcátka se do kolizí nepočítají. (2026-12-06)
+- Mise 5: ulička 3,4 m (po zavedení seříznutých rohů šlo při 3,5 m ještě zacouvat na jeden zátah). Podrobnosti v `docs/mise.md`. (2026-12-06)
