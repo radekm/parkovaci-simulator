@@ -53,7 +53,7 @@ Game :: [].{
     is_parked : Mission.Spec, Car.State -> Bool
     is_parked = |mission, car| {
         stopped = F64.abs(car.speed) < max_parked_speed
-        stopped and is_aligned(car.heading, mission.target.heading) and Collision.contains(mission.target, Car.outline(car))
+        stopped and is_aligned(car.heading, mission.target.heading) and Collision.contains(mission.target, Car.body(car))
     }
 
     # Je natočení auta rovnoběžné s osou místa s tolerancí ±10°? Směr
@@ -66,7 +66,7 @@ Game :: [].{
 # je vždy selhání, do vysokého obrubníku jen při vyšší rychlosti
 collide : Mission.Spec, Car.State -> [Crash(Mission.Obstacle), Blocked, Free]
 collide = |mission, car| {
-    hits = Mission.hits(mission, Car.outline(car))
+    hits = Mission.hits(mission, Car.body(car))
     match List.find_first(hits, |obstacle| obstacle != HighCurb) {
         Ok(obstacle) => Crash(obstacle)
         Err(_) =>
@@ -237,4 +237,26 @@ expect {
     mission = barrier_mission(Wall, 2.5)
     s = run(mission, run(mission, Game.start(mission), gas, 40), idle, 120)
     s.status == Crashed(Wall)
+}
+
+# --- Seříznuté rohy ---
+
+# Auto hráče má stejné seříznutí rohů jako zaparkovaný Citroën C4
+expect Car.chamfer == Mission.car_size(CitroenC4).chamfer
+
+# Vytáčení z řady kolem rohu zaparkovaného auta: zadní roh auta hráče by
+# obdélníkem zasáhl přední roh auta za ním, seříznuté rohy se ale minou
+expect {
+    car = { ..Car.at_rest({ x: 0.0, y: 0.0, heading: deg(30.0) }), speed: 0.0 }
+    body = Car.body(car)
+    # Zadní pravý roh obdélníku auta hráče
+    rear_right = match List.first(Collision.corners(body.rect)) {
+        Ok(p) => p
+        Err(_) => { x: 0.0, y: 0.0 }
+    }
+    # Zaparkovaný C4 vlevo dole: jeho přední levý roh zasahuje 5 cm na
+    # sever i na východ od rohu hráče
+    parked = Mission.parked_car(CitroenC4, 0xffffff, { x: rear_right.x + 0.05 - 2.13, y: rear_right.y + 0.05 - 0.885, heading: 0.0 })
+    mission = { ..barrier_mission(Wall, 50.0), features: [parked] }
+    Collision.overlaps(Collision.plain(body.rect), Collision.plain(parked.rect)) and collide(mission, car) == Free
 }

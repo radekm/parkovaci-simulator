@@ -79,7 +79,7 @@ JS ──► Three.js: 1 scéna, 5 kamer, 1 renderer (výřezy plátna)
 
 - `Vec2` – 2D vektory a transformace.
 - `Car` – kinematický „bicycle“ model s Ackermannovým řízením (při parkovacích rychlostech stačí, smyk pneumatik se neřeší). Stav: poloha, natočení, rychlost, úhel volantu. Rozměry vycházejí z běžného auta nižší střední třídy (~4,3 × 1,8 m, rozvor ~2,6 m).
-- `Collision` – test průniku natočených obdélníků (SAT). Auto i překážky jsou obdélníky na rovině země. Při max. rychlosti ~2,2 m/s a kroku 1/60 s se auto posune o méně než 4 cm, takže průlet překážkou nehrozí.
+- `Collision` – test průniku tvarů na rovině země (SAT). Překážky jsou obdélníky, auta obdélníky se seříznutými rohy (zaoblené rohy karoserie). Při max. rychlosti ~2,2 m/s a kroku 1/60 s se auto posune o méně než 4 cm, takže průlet překážkou nehrozí.
 - `Mission` – popis mise: start auta, překážky, cílový obdélník, povolené natočení.
 - `Missions` – konkrétních pět misí.
 - `Game` – hlavní funkce `step : State, Input, dt -> State` a vyhodnocení výsledku (`Running`, `Crashed`, `Parked`).
@@ -164,7 +164,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 ### Fáze 5 – Mise
 - [x] Pět misí podle zadání (`core/Missions.roc`, popis v `docs/mise.md`).
 - [x] Splnitelnost: test v Roc s předem nahranou sekvencí vstupů pro každou misi (`core/MissionSolutions.roc`), sekvence hledá `tools/solve-missions.mjs`.
-- [x] Mise 5 nejde zacouvat na jeden zátah (ověřeno nástrojem, ulička 3,75 m).
+- [x] Mise 5 nejde zacouvat na jeden zátah (ověřeno nástrojem, ulička 3,4 m).
 
 ### Fáze 6 – Grafika
 - [x] Vybrat a schválit modely aut, zapsat zdroje a licence (`web/assets/LICENSES.md`).
@@ -178,7 +178,7 @@ docs/            dokumentace (česky), mj. rozhrani.md
 
 ## 4. Otevřené otázky
 
-- Mise 5: ulička 3,75 m (při 4 m ještě šlo zacouvat na jeden zátah) – čeká na potvrzení autorem. Podrobnosti v `docs/mise.md`.
+- Mise 5: ulička 3,4 m (po zavedení seříznutých rohů šlo při 3,5 m ještě zacouvat na jeden zátah) – čeká na potvrzení autorem. Podrobnosti v `docs/mise.md`.
 
 ## 5. Rozhodnuté otázky
 
@@ -195,3 +195,4 @@ docs/            dokumentace (česky), mj. rozhrani.md
 - Modely aut ze Sketchfabu (C4 pod CC BY, ostatní pod CC BY-NC/BY-NC-SA). Hráč řídí khaki zelený Citroën C4, ostatní modely stojí okolo. Projekt je proto nekomerční. (2026-12-05)
 - Rozhlížení klávesami Q/E: hlava se otáčí, dokud je klávesa stisknutá, doleva až 110°, doprava až 130° (přes rameno); po puštění se plynule vrátí dopředu. Při couvání se hlava sama neotáčí. (2026-12-06)
 - Pohled v rohu se přepíná klávesou V cyklicky (shora → zezadu zleva → zezadu zprava → skrytý). V pohledech zezadu mění + a − vzdálenost kamery od auta. (2026-12-06)
+- Kolizní tvar aut má seříznuté rohy pod 45° (osmiúhelník), velikost seříznutí je změřená z 3D modelů pro přední a zadní rohy zvlášť. Ostré rohy obdélníku hlásily náraz, i když byla vidět mezera. Zrcátka se do kolizí nepočítají. (2026-12-06)

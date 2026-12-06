@@ -311,10 +311,10 @@ angled = {
 # --- Mise 5: kolmé stání v úzkém prostoru ---
 #
 # Garáž: místa 2,5 × 5 m (y od 0 do 5) se zdí za nimi, ulička je jen
-# 3,75 m široká a naproti stojí další řada aut. Mezi místy jsou sloupy.
-# Při šířce 4 m by se dalo zacouvat na jeden zátah (viz docs/mise.md).
+# 3,4 m široká a naproti stojí další řada aut. Mezi místy jsou sloupy.
+# Při šířce 3,5 m by se dalo zacouvat na jeden zátah (viz docs/mise.md).
 
-aisle = 3.75
+aisle = 3.4
 
 perpendicular_narrow : Mission.Spec
 perpendicular_narrow = {
@@ -375,14 +375,14 @@ expect {
     List.all(
         Missions.all,
         |mission| {
-            car = Car.outline(Car.at_rest(mission.start))
+            car = Car.body(Car.at_rest(mission.start))
             Mission.first_hit(mission, car) == Clear and !Collision.contains(mission.target, car)
         },
     )
 }
 
 # Cílový obdélník je volný: nezasahuje do žádné překážky
-expect List.all(Missions.all, |mission| Mission.first_hit(mission, mission.target) == Clear)
+expect List.all(Missions.all, |mission| Mission.first_hit(mission, Collision.plain(mission.target)) == Clear)
 
 # Auto hráče se do cílového obdélníku vejde (délka obdélníku je ve směru
 # osy místa)
@@ -395,7 +395,7 @@ expect {
         Missions.all,
         |mission| {
             cars = List.keep_if(mission.features, |f| Mission.classify(f.kind) == Blocks(Car))
-            List.all(cars, |car| Mission.first_hit({ ..mission, features: List.keep_if(mission.features, |f| f != car) }, car.rect) == Clear)
+            List.all(cars, |car| Mission.first_hit({ ..mission, features: List.keep_if(mission.features, |f| f != car) }, Mission.shape(car)) == Clear)
         },
     )
 }
@@ -406,7 +406,7 @@ expect {
         Missions.all,
         |mission| {
             car = Car.outline(Car.at_rest(mission.start))
-            Mission.first_hit(mission, { ..car, length: car.length + 1.0, width: car.width + 1.0 }) == Clear
+            Mission.first_hit(mission, Collision.plain({ ..car, length: car.length + 1.0, width: car.width + 1.0 })) == Clear
         },
     )
 }

@@ -51,39 +51,49 @@ Mission :: [].{
         Ceiling => Passable
     }
 
-    # První překážka (v pořadí prvků mise), do které obdélník zasahuje
-    first_hit : Spec, Collision.Rect -> [Hit(Obstacle), Clear]
-    first_hit = |spec, rect| {
+    # Kolizní tvar prvku: auta mají seříznuté rohy, ostatní je obdélník
+    shape : Feature -> Collision.Shape
+    shape = |feature| match feature.kind {
+        ParkedCar(car) => { rect: feature.rect, chamfer: car_size(car.model).chamfer }
+        _ => Collision.plain(feature.rect)
+    }
+
+    # První překážka (v pořadí prvků mise), do které tvar zasahuje
+    first_hit : Spec, Collision.Shape -> [Hit(Obstacle), Clear]
+    first_hit = |spec, body| {
         List.fold_until(
             spec.features,
             Clear,
             |result, feature| match classify(feature.kind) {
-                Blocks(obstacle) if Collision.overlaps(feature.rect, rect) => Break(Hit(obstacle))
+                Blocks(obstacle) if Collision.overlaps(shape(feature), body) => Break(Hit(obstacle))
                 _ => Continue(result)
             },
         )
     }
 
-    # Všechny překážky, do kterých obdélník zasahuje (v pořadí prvků mise)
-    hits : Spec, Collision.Rect -> List(Obstacle)
-    hits = |spec, rect| {
+    # Všechny překážky, do kterých tvar zasahuje (v pořadí prvků mise)
+    hits : Spec, Collision.Shape -> List(Obstacle)
+    hits = |spec, body| {
         List.fold(
             spec.features,
             [],
             |found, feature| match classify(feature.kind) {
-                Blocks(obstacle) if Collision.overlaps(feature.rect, rect) => List.append(found, obstacle)
+                Blocks(obstacle) if Collision.overlaps(shape(feature), body) => List.append(found, obstacle)
                 _ => found
             },
         )
     }
 
-    # Rozměry karoserie podle technických údajů výrobců (bez zrcátek)
-    car_size : CarModel -> { length : F64, width : F64, height : F64 }
+    # Rozměry karoserie podle technických údajů výrobců (bez zrcátek).
+    # Seříznutí rohů (`chamfer`) je změřené z 3D modelů: největší seříznutí
+    # pod 45°, při kterém celá karoserie zůstane uvnitř (zaokrouhleno dolů
+    # na centimetry).
+    car_size : CarModel -> { length : F64, width : F64, height : F64, chamfer : Collision.Chamfer }
     car_size = |model| match model {
-        SkodaRapid => { length: 4.483, width: 1.706, height: 1.461 }
-        VwJetta => { length: 4.702, width: 1.799, height: 1.459 }
-        HyundaiIx25 => { length: 4.300, width: 1.790, height: 1.635 }
-        CitroenC4 => { length: 4.260, width: 1.770, height: 1.470 }
+        SkodaRapid => { length: 4.483, width: 1.706, height: 1.461, chamfer: { front: 0.43, rear: 0.32 } }
+        VwJetta => { length: 4.702, width: 1.799, height: 1.459, chamfer: { front: 0.42, rear: 0.38 } }
+        HyundaiIx25 => { length: 4.300, width: 1.790, height: 1.635, chamfer: { front: 0.35, rear: 0.30 } }
+        CitroenC4 => { length: 4.260, width: 1.770, height: 1.470, chamfer: { front: 0.37, rear: 0.29 } }
     }
 
     # Zaparkované auto se středem v (x, y), přídí ve směru `heading`
@@ -130,12 +140,29 @@ expect Mission.classify(Wall) == Blocks(Wall) and Mission.classify(HighCurb) == 
 expect Mission.classify(ParkedCar({ model: VwJetta, color: 0 })) == Blocks(Car)
 expect Mission.classify(LowCurb) == Passable and Mission.classify(Line) == Passable and Mission.classify(Grass) == Passable and Mission.classify(Sidewalk) == Passable and Mission.classify(Ceiling) == Passable
 
+# Obdélník zadaný rozsahem souřadnic jako kolizní tvar
+area : { left : F64, right : F64, bottom : F64, top : F64 } -> Collision.Shape
+area = |bounds| Collision.plain(Mission.box(bounds))
+
 # Čára a nízký obrubník nevadí
-expect Mission.first_hit(sample, Mission.box({ left: 1.0, right: 5.0, bottom: -0.1, top: 2.05 })) == Clear
+expect Mission.first_hit(sample, area({ left: 1.0, right: 5.0, bottom: -0.1, top: 2.05 })) == Clear
 
 # Náraz do auta a do zdi
-expect Mission.first_hit(sample, Mission.box({ left: 5.0, right: 6.0, bottom: 0.5, top: 1.5 })) == Hit(Car)
-expect Mission.first_hit(sample, Mission.box({ left: -4.5, right: -3.0, bottom: 0.0, top: 1.0 })) == Hit(Wall)
+expect Mission.first_hit(sample, area({ left: 5.0, right: 6.0, bottom: 0.5, top: 1.5 })) == Hit(Car)
+expect Mission.first_hit(sample, area({ left: -4.5, right: -3.0, bottom: 0.0, top: 1.0 })) == Hit(Wall)
+
+# Zaparkované auto má seříznuté rohy: do rohu jeho obdélníku (Škoda Rapid
+# 4,483 × 1,706 m se středem v (8, 1), přední levý roh v (10,24; 1,85))
+# se dá zajet, do boku ne
+expect Mission.first_hit(sample, area({ left: 10.1, right: 11.0, bottom: 1.75, top: 2.5 })) == Clear
+expect Mission.first_hit(sample, area({ left: 8.0, right: 9.0, bottom: 1.8, top: 2.5 })) == Hit(Car)
+
+# Tvar zdi je obdélník bez seříznutí, tvar auta má seříznutí podle modelu
+expect {
+    wall = Mission.place(Wall, Mission.box({ left: 0.0, right: 1.0, bottom: 0.0, top: 1.0 }), 2.0)
+    car = Mission.parked_car(VwJetta, 0, { x: 0.0, y: 0.0, heading: 0.0 })
+    Mission.shape(wall).chamfer == { front: 0.0, rear: 0.0 } and Mission.shape(car).chamfer == { front: 0.42, rear: 0.38 } and Mission.shape(car).rect == car.rect
+}
 
 # Rozměry zaparkovaného auta se berou z modelu
 expect {
@@ -144,5 +171,5 @@ expect {
 }
 
 # Všechny zasažené překážky
-expect Mission.hits(sample, Mission.box({ left: -4.5, right: 9.0, bottom: 0.5, top: 1.0 })) == [Car, Wall]
-expect Mission.hits(sample, Mission.box({ left: 1.0, right: 2.0, bottom: 0.5, top: 1.0 })) == []
+expect Mission.hits(sample, area({ left: -4.5, right: 9.0, bottom: 0.5, top: 1.0 })) == [Car, Wall]
+expect Mission.hits(sample, area({ left: 1.0, right: 2.0, bottom: 0.5, top: 1.0 })) == []

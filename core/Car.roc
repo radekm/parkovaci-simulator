@@ -73,6 +73,16 @@ Car :: [].{
         }
     }
 
+    # Seříznutí rohů karoserie (zaoblené rohy v půdorysu), změřené z 3D
+    # modelu tak, aby celá karoserie zůstala uvnitř. Musí odpovídat
+    # `Mission.car_size(CitroenC4)`.
+    chamfer : Collision.Chamfer
+    chamfer = { front: 0.37, rear: 0.29 }
+
+    # Kolizní tvar karoserie: obrys se seříznutými rohy
+    body : State -> Collision.Shape
+    body = |state| { rect: outline(state), chamfer }
+
     # Natočení levého a pravého předního kola (Ackermann)
     wheel_angles : F64 -> { left : F64, right : F64 }
     wheel_angles = |steer| {
